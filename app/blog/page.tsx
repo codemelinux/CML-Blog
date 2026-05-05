@@ -12,16 +12,16 @@ export default function BlogPage() {
   const posts = getLatestPosts();
 
   return (
-    <div className="space-y-8">
+    <div style={{ marginBottom: "64px" }}>
       <SectionHeading
         eyebrow="All Writing"
         title="Systems essays with terminal-level detail."
         description="Polished work on Linux debugging, AI implementation, developer tools, and the architecture decisions behind reliable software."
+        viewAllHref="/notes"
+        viewAllLabel="Read discoveries →"
       />
-      <div className="grid gap-6 lg:grid-cols-2">
-        {posts.map((post) => (
-          <PostCard key={post.slug} post={post} />
-        ))}
+      <div style={{ display: "grid", gap: "14px", gridTemplateColumns: "repeat(2, 1fr)" }}>
+        {posts.map((post) => <PostCard key={post.slug} post={post} />)}
       </div>
     </div>
   );
