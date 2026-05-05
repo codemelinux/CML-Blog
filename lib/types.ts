@@ -11,7 +11,7 @@ export type Post = {
   readingTime: string;
   category: string;
   featured?: boolean;
-  coverImage: string;
+  coverImage?: string;
   tags: Tag[];
   content: string;
 };

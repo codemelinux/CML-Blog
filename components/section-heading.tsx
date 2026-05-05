@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 type SectionHeadingProps = {
   eyebrow: string;
   title: string;
@@ -35,7 +37,7 @@ export function SectionHeading({ eyebrow, title, description, newCount, viewAllH
         </div>
       </div>
       {viewAllHref && (
-        <a
+        <Link
           href={viewAllHref}
           style={{
             fontFamily: "var(--mono)", fontSize: "11px", fontWeight: 700,
@@ -46,7 +48,7 @@ export function SectionHeading({ eyebrow, title, description, newCount, viewAllH
           }}
         >
           {viewAllLabel ?? "View all →"}
-        </a>
+        </Link>
       )}
     </div>
   );

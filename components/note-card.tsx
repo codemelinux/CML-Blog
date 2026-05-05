@@ -38,9 +38,16 @@ export function NoteCard({ note }: { note: Note }) {
         >
           Open note →
         </Link>
-        <span style={{ fontFamily: "var(--mono)", fontSize: "11px", color: "var(--sub)", cursor: "pointer" }}>
+        <button
+          type="button"
+          aria-label="Share note"
+          style={{
+            fontFamily: "var(--mono)", fontSize: "11px", color: "var(--sub)",
+            background: "none", border: "none", cursor: "pointer", padding: 0
+          }}
+        >
           ⎋ Share
-        </span>
+        </button>
       </div>
     </article>
   );
