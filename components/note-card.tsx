@@ -1,24 +1,47 @@
 import Link from "next/link";
-import { Note } from "@/lib/types";
+import type { Note } from "@/lib/types";
 
 export function NoteCard({ note }: { note: Note }) {
+  const date = new Date(note.publishedAt).toLocaleDateString("en-US", {
+    month: "short", day: "numeric", year: "numeric"
+  });
+
   return (
-    <article className="rounded-lg border border-[var(--border)] bg-[rgba(8,15,10,0.74)] p-5 transition hover:border-[var(--border-strong)] hover:bg-[rgba(156,255,26,0.06)]">
-      <div className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.12em] text-[var(--muted)]">
-        <span>{new Date(note.publishedAt).toLocaleDateString("en-US", { dateStyle: "medium" })}</span>
+    <article
+      className="glass fade-up"
+      style={{ borderRadius: "16px", padding: "22px", transition: "transform 0.2s, border-color 0.2s" }}
+    >
+      <div style={{ fontFamily: "var(--mono)", fontSize: "10px", color: "var(--sub)", letterSpacing: "0.1em", marginBottom: "10px" }}>
+        {date}
       </div>
-      <h3 className="display mt-3 text-2xl font-black leading-tight">{note.title}</h3>
-      <p className="muted mt-3 leading-7">{note.excerpt}</p>
-      <div className="mt-4 flex flex-wrap gap-2">
+
+      <h3 style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "15px", fontWeight: 700, color: "var(--text)", lineHeight: 1.3, marginBottom: "8px", letterSpacing: "-0.02em" }}>
+        {note.title}
+      </h3>
+
+      <p style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "13px", color: "var(--muted)", lineHeight: 1.65, marginBottom: "14px" }}>
+        {note.excerpt}
+      </p>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "5px", marginBottom: "14px" }}>
         {note.tags.map((tag) => (
-          <span key={tag.slug} className="tag">
+          <Link key={tag.slug} href={`/tags/${tag.slug}`} className="tag">
             {tag.label}
-          </span>
+          </Link>
         ))}
       </div>
-      <Link href={`/notes/${note.slug}`} className="terminal-link mt-5 inline-flex text-sm">
-        Open note
-      </Link>
+
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <Link
+          href={`/notes/${note.slug}`}
+          style={{ fontFamily: "var(--mono)", fontSize: "11px", fontWeight: 700, color: "var(--cyan)" }}
+        >
+          Open note →
+        </Link>
+        <span style={{ fontFamily: "var(--mono)", fontSize: "11px", color: "var(--sub)", cursor: "pointer" }}>
+          ⎋ Share
+        </span>
+      </div>
     </article>
   );
 }
