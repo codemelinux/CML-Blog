@@ -201,3 +201,11 @@ img { display: block; max-width: 100%; }
 .cursor-blink {
   animation: blink 1.1s step-end infinite;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
