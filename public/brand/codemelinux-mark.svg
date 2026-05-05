@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">CodeMeLinux mark</title>
+  <desc id="desc">A neon green CML terminal mark with Linux and circuit motifs.</desc>
+  <rect width="256" height="256" rx="28" fill="#020402"/>
+  <path d="M42 86V56l86-50 86 50v30" fill="none" stroke="#9cff1a" stroke-width="12" stroke-linejoin="miter"/>
+  <path d="M42 170v30l86 50 86-50v-30" fill="none" stroke="#9cff1a" stroke-width="12" stroke-linejoin="miter"/>
+  <path d="M210 65l18 10v106l-18 10" fill="none" stroke="#858a90" stroke-width="11" stroke-linejoin="miter"/>
+  <path d="M72 111l28 17-28 17" fill="none" stroke="#9cff1a" stroke-width="12" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M103 150h36" stroke="#9cff1a" stroke-width="12" stroke-linecap="square"/>
+  <path d="M85 95a48 48 0 1 0 0 66" fill="none" stroke="#59d33b" stroke-width="16"/>
+  <path d="M130 97l28 34 28-34v62" fill="none" stroke="#f7f7f7" stroke-width="16" stroke-linejoin="miter"/>
+  <path d="M204 95v64h32" fill="none" stroke="#43d433" stroke-width="16" stroke-linejoin="miter"/>
+  <path d="M126 44c0-15 26-15 26 0 0 16-5 21-5 28h-16c0-7-5-12-5-28z" fill="#0b0d0b" stroke="#d8dbde" stroke-width="6"/>
+  <circle cx="136" cy="47" r="3" fill="#d8dbde"/>
+  <circle cx="145" cy="47" r="3" fill="#d8dbde"/>
+  <path d="M133 59c4 4 11 4 15 0" fill="none" stroke="#d8dbde" stroke-width="3" stroke-linecap="round"/>
+  <path d="M102 178v28m20-42v62m20-56v48m20-40v28" stroke="#9cff1a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M182 176v38" stroke="#d8dbde" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="102" cy="212" r="8" fill="#020402" stroke="#9cff1a" stroke-width="5"/>
+  <circle cx="142" cy="229" r="8" fill="#020402" stroke="#9cff1a" stroke-width="5"/>
+  <circle cx="182" cy="221" r="8" fill="#020402" stroke="#d8dbde" stroke-width="5"/>
+</svg>

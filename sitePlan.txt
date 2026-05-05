@@ -1,0 +1,35 @@
+CodeMeLinux Brand Direction
+
+Summary
+CodeMeLinux is a terminal-styled tech blog for code, intelligence, and systems. The current public UI uses a near-black Linux terminal surface, neon green accents, white/gray supporting text, and circuit-board details inspired by the CodeMeLinux mark.
+
+Current focus
+- Brand-first redesign to CodeMeLinux.
+- Public routes remain unchanged.
+- Local sample content remains in place until the Sanity content layer is wired to live queries.
+- The embedded Sanity Studio remains scaffolded at /studio.
+
+Visual language
+- Near-black background with subtle grid/circuit texture.
+- Neon green accent for prompts, tags, borders, and primary actions.
+- Code-native wordmark: code + green "me" + linux.
+- Compact mark for header and icon usage.
+- Full lockup for hero/about/brand surfaces.
+
+Route map
+- /
+- /blog
+- /blog/[slug]
+- /notes
+- /notes/[slug]
+- /tags/[tag]
+- /about
+- /studio
+- /api/draft-mode/enable
+- /api/draft-mode/disable
+
+Next improvements
+- Replace local sample content with Sanity GROQ queries.
+- Add production Portable Text rendering for code blocks, callouts, images, and links.
+- Add RSS and structured article metadata.
+- Export or replace SVG brand assets with final raster logo files if a production logo package is provided.

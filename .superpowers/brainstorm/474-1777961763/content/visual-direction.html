@@ -1,0 +1,81 @@
+<h2>Which direction feels right for the redesign?</h2>
+<p class="subtitle">All three keep the dark developer identity — they differ in how much noise/density is stripped away.</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#020402;padding:20px;font-family:monospace;min-height:200px;position:relative;overflow:hidden;">
+      <!-- Grid overlay reduced -->
+      <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(156,255,26,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(156,255,26,0.03) 1px,transparent 1px);background-size:42px 42px;"></div>
+      <!-- Nav -->
+      <div style="position:relative;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(8,15,10,0.7);border:1px solid rgba(216,219,222,0.12);border-radius:8px;margin-bottom:20px;">
+        <span style="color:#9cff1a;font-weight:800;font-size:13px;">code<span style="color:#43d433">me</span>linux</span>
+        <span style="color:#a4abb1;font-size:11px;letter-spacing:0.1em;">WRITING &nbsp; DISCOVERIES &nbsp; ABOUT</span>
+      </div>
+      <!-- Hero - more breathing room -->
+      <div style="position:relative;padding:24px 0 12px;">
+        <div style="color:#9cff1a;font-size:10px;letter-spacing:0.14em;font-weight:800;text-transform:uppercase;margin-bottom:12px;">CODEMELINUX</div>
+        <div style="color:#f7f7f7;font-size:22px;font-weight:900;line-height:1.15;max-width:300px;font-family:monospace;">tracks the work between terminal output and engineering judgment.</div>
+        <div style="margin-top:16px;display:flex;gap:8px;">
+          <span style="background:#9cff1a;color:#020402;padding:6px 14px;border-radius:5px;font-size:10px;font-weight:800;letter-spacing:0.1em;font-family:monospace;">EXPLORE WRITING</span>
+          <span style="border:1px solid rgba(156,255,26,0.4);color:#9cff1a;padding:6px 14px;border-radius:5px;font-size:10px;font-family:monospace;letter-spacing:0.1em;">READ DISCOVERIES</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Refined Terminal</h3>
+      <p>Same dark+neon identity. Reduce grid overlays, grain, and stacked gradients. Add generous whitespace between sections. Less noise, same character.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#0d0d0f;padding:20px;font-family:system-ui,sans-serif;min-height:200px;position:relative;overflow:hidden;">
+      <!-- Subtle gradient only -->
+      <div style="position:absolute;top:0;left:0;right:0;height:180px;background:radial-gradient(circle at 30% 0%,rgba(156,255,26,0.08),transparent 60%);"></div>
+      <!-- Nav -->
+      <div style="position:relative;display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;margin-bottom:24px;">
+        <span style="color:#f7f7f7;font-size:14px;font-weight:700;font-family:monospace;">code<span style="color:#9cff1a">me</span>linux</span>
+        <span style="color:#717880;font-size:12px;">Writing &nbsp; Discoveries &nbsp; About</span>
+      </div>
+      <!-- Hero -->
+      <div style="position:relative;">
+        <div style="display:inline-block;background:rgba(156,255,26,0.1);color:#9cff1a;font-size:10px;font-weight:700;letter-spacing:0.12em;padding:3px 9px;border-radius:4px;margin-bottom:14px;font-family:monospace;">LINUX · AI · SYSTEMS</div>
+        <div style="color:#f7f7f7;font-size:21px;font-weight:800;line-height:1.2;max-width:300px;">tracks the work between terminal output and engineering judgment.</div>
+        <div style="color:#717880;font-size:12px;margin-top:10px;line-height:1.7;max-width:280px;">A tech blog for Linux-first debugging, practical AI systems, and code walkthroughs.</div>
+        <div style="margin-top:16px;display:flex;gap:8px;">
+          <span style="background:#9cff1a;color:#0d0d0f;padding:7px 16px;border-radius:6px;font-size:11px;font-weight:700;">Explore writing →</span>
+          <span style="color:#9cff1a;padding:7px 10px;font-size:11px;">Read discoveries →</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Modern Dark Editorial</h3>
+      <p>Drop the grid/grain/terminal aesthetics. Clean dark background, mixed sans + mono fonts, generous spacing. Accent stays neon green but used sparingly. Feels like a modern dev blog (Linear, Vercel vibes).</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f8f8f6;padding:20px;font-family:system-ui,sans-serif;min-height:200px;position:relative;overflow:hidden;">
+      <!-- Nav -->
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#fff;border:1px solid #e5e5e2;border-radius:10px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+        <span style="color:#1a1a1a;font-size:14px;font-weight:700;font-family:monospace;">code<span style="color:#2d8a1e">me</span>linux</span>
+        <span style="color:#888;font-size:12px;">Writing &nbsp; Discoveries &nbsp; About</span>
+      </div>
+      <!-- Hero -->
+      <div>
+        <div style="display:inline-block;background:#e8f5e0;color:#2d8a1e;font-size:10px;font-weight:700;letter-spacing:0.1em;padding:3px 9px;border-radius:4px;margin-bottom:14px;font-family:monospace;">LINUX · AI · SYSTEMS</div>
+        <div style="color:#1a1a1a;font-size:21px;font-weight:800;line-height:1.2;max-width:300px;">tracks the work between terminal output and engineering judgment.</div>
+        <div style="color:#666;font-size:12px;margin-top:10px;line-height:1.7;max-width:280px;">A tech blog for Linux-first debugging, practical AI systems, and code walkthroughs.</div>
+        <div style="margin-top:16px;display:flex;gap:8px;">
+          <span style="background:#1a1a1a;color:#fff;padding:7px 16px;border-radius:6px;font-size:11px;font-weight:700;">Explore writing →</span>
+          <span style="color:#2d8a1e;padding:7px 10px;font-size:11px;font-weight:600;">Read discoveries →</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Light Editorial</h3>
+      <p>Full switch to light mode. Clean white/off-white background, dark text, green accent. Breathable editorial feel — more like a personal site or newsletter. A bigger departure from current.</p>
+    </div>
+  </div>
+
+</div>

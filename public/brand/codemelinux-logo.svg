@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">CodeMeLinux logo</title>
+  <desc id="desc">Full CodeMeLinux brand lockup with terminal, Linux, code, intelligence, and systems motifs.</desc>
+  <rect width="1200" height="700" fill="#020402"/>
+  <g transform="translate(472 58) scale(1.15)">
+    <path d="M42 86V56l86-50 86 50v30" fill="none" stroke="#9cff1a" stroke-width="12" stroke-linejoin="miter"/>
+    <path d="M42 170v30l86 50 86-50v-30" fill="none" stroke="#9cff1a" stroke-width="12" stroke-linejoin="miter"/>
+    <path d="M210 65l18 10v106l-18 10" fill="none" stroke="#858a90" stroke-width="11" stroke-linejoin="miter"/>
+    <path d="M72 111l28 17-28 17" fill="none" stroke="#9cff1a" stroke-width="12" stroke-linecap="square" stroke-linejoin="miter"/>
+    <path d="M103 150h36" stroke="#9cff1a" stroke-width="12" stroke-linecap="square"/>
+    <path d="M85 95a48 48 0 1 0 0 66" fill="none" stroke="#59d33b" stroke-width="16"/>
+    <path d="M130 97l28 34 28-34v62" fill="none" stroke="#f7f7f7" stroke-width="16" stroke-linejoin="miter"/>
+    <path d="M204 95v64h32" fill="none" stroke="#43d433" stroke-width="16" stroke-linejoin="miter"/>
+    <path d="M126 44c0-15 26-15 26 0 0 16-5 21-5 28h-16c0-7-5-12-5-28z" fill="#0b0d0b" stroke="#d8dbde" stroke-width="6"/>
+    <circle cx="136" cy="47" r="3" fill="#d8dbde"/>
+    <circle cx="145" cy="47" r="3" fill="#d8dbde"/>
+    <path d="M133 59c4 4 11 4 15 0" fill="none" stroke="#d8dbde" stroke-width="3" stroke-linecap="round"/>
+    <path d="M102 178v28m20-42v62m20-56v48m20-40v28" stroke="#9cff1a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M182 176v38" stroke="#d8dbde" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="102" cy="212" r="8" fill="#020402" stroke="#9cff1a" stroke-width="5"/>
+    <circle cx="142" cy="229" r="8" fill="#020402" stroke="#9cff1a" stroke-width="5"/>
+    <circle cx="182" cy="221" r="8" fill="#020402" stroke="#d8dbde" stroke-width="5"/>
+  </g>
+  <text x="600" y="420" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="116" font-weight="800" letter-spacing="2" fill="#f7f7f7">code<tspan fill="#6ee338">me</tspan>linux</text>
+  <text x="600" y="488" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="30" font-weight="700" letter-spacing="14" fill="#f7f7f7">&lt;/ FROM SYSTEMS DEBUGGING TO AI ENGINEERING &gt;</text>
+  <line x1="160" y1="540" x2="1040" y2="540" stroke="#33383d" stroke-width="4"/>
+  <g font-family="Consolas, 'Courier New', monospace" font-size="32" font-weight="800" letter-spacing="6" fill="#f7f7f7">
+    <text x="270" y="607">CODE</text>
+    <text x="520" y="607">INTELLIGENCE</text>
+    <text x="866" y="607">SYSTEMS</text>
+  </g>
+  <g fill="none" stroke="#9cff1a" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M174 584l-22 22 22 22"/>
+    <path d="M214 584l22 22-22 22"/>
+    <path d="M188 632l20-54"/>
+    <rect x="805" y="576" width="64" height="54" rx="5"/>
+    <path d="M823 595l20 12-20 12"/>
+    <path d="M846 620h14"/>
+  </g>
+  <g transform="translate(445 570)" stroke="#9cff1a" stroke-width="6" fill="none" stroke-linecap="round">
+    <circle cx="26" cy="28" r="18"/>
+    <path d="M26 10v-8m0 54v8m18-36h8m-60 0h8m13-13l-6-6m38 38l6 6m0-44l-6 6m-38 38l6-6"/>
+    <path d="M26 10c10 8 10 28 0 36m0-36c-10 8-10 28 0 36"/>
+  </g>
+  <line x1="392" y1="572" x2="392" y2="628" stroke="#33383d" stroke-width="4"/>
+  <line x1="770" y1="572" x2="770" y2="628" stroke="#33383d" stroke-width="4"/>
+</svg>
