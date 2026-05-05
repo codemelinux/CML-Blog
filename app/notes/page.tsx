@@ -12,16 +12,16 @@ export default function NotesPage() {
   const notes = getLatestNotes();
 
   return (
-    <div className="space-y-8">
+    <div style={{ marginBottom: "64px" }}>
       <SectionHeading
         eyebrow="Discoveries"
         title="Short field notes from the terminal."
         description="Smaller findings, command-level observations, and AI engineering notes that are worth keeping close."
+        viewAllHref="/blog"
+        viewAllLabel="Read full articles →"
       />
-      <div className="grid gap-4 lg:grid-cols-2">
-        {notes.map((note) => (
-          <NoteCard key={note.slug} note={note} />
-        ))}
+      <div style={{ display: "grid", gap: "14px", gridTemplateColumns: "repeat(3, 1fr)" }}>
+        {notes.map((note) => <NoteCard key={note.slug} note={note} />)}
       </div>
     </div>
   );
