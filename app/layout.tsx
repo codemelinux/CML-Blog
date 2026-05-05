@@ -137,9 +137,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </p>
                 <div style={{ display: "flex", gap: "8px" }}>
                   {[
-                    { label: "GH", href: siteConfig.socials.github },
-                    { label: "X", href: siteConfig.socials.x },
-                    { label: "LI", href: siteConfig.socials.linkedin }
+                    { label: "GitHub", display: "GH", href: siteConfig.socials.github },
+                    { label: "X / Twitter", display: "X", href: siteConfig.socials.x },
+                    { label: "LinkedIn", display: "LI", href: siteConfig.socials.linkedin }
                   ].map((s) => (
                     <a
                       key={s.label}
@@ -153,7 +153,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         color: "var(--sub)", textDecoration: "none"
                       }}
                     >
-                      {s.label}
+                      {s.display}
                     </a>
                   ))}
                 </div>
