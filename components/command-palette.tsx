@@ -68,6 +68,12 @@ export function CommandPalette({
   function onKeyDown(e: React.KeyboardEvent) {
     if (e.key === "ArrowDown") { e.preventDefault(); setSelected((s) => Math.min(s + 1, filtered.length - 1)); }
     if (e.key === "ArrowUp")   { e.preventDefault(); setSelected((s) => Math.max(s - 1, 0)); }
+    if (e.key === "Enter" && filtered[selected]) {
+      e.preventDefault();
+      const href = getHref(filtered[selected]);
+      window.location.href = href;
+      setOpen(false);
+    }
   }
 
   function getHref(item: Item) {
@@ -111,6 +117,9 @@ export function CommandPalette({
         <div
           onClick={(e) => e.stopPropagation()}
           onKeyDown={onKeyDown}
+          role="dialog"
+          aria-modal={true}
+          aria-label="Search"
           style={{
             width: "min(560px, calc(100vw - 32px))",
             borderRadius: "16px",
@@ -128,20 +137,22 @@ export function CommandPalette({
               value={query}
               onChange={(e) => { setQuery(e.target.value); setSelected(0); }}
               placeholder="Search articles, notes…"
+              aria-label="Search articles and notes"
               style={{
                 flex: 1, background: "transparent", border: "none", outline: "none",
                 fontFamily: "var(--font-sans, system-ui)", fontSize: "15px",
                 fontWeight: 500, color: "var(--text)"
               }}
             />
-            <kbd
+            <button
               onClick={() => setOpen(false)}
+              aria-label="Close search"
               style={{
                 fontFamily: "var(--mono)", fontSize: "10px", color: "var(--sub)",
                 background: "var(--bg2)", border: "1px solid var(--border)",
                 padding: "2px 7px", borderRadius: "4px", cursor: "pointer"
               }}
-            >ESC</kbd>
+            >ESC</button>
           </div>
 
           {/* Results */}
