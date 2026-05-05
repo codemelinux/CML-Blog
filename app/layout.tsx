@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { Inter } from "next/font/google";
+import Link from "next/link";
 import { siteConfig } from "@/lib/site";
+import { getLatestPosts, getLatestNotes } from "@/lib/content";
+import { NoFlashScript, ThemeToggle } from "@/components/theme-provider";
+import { ScrollObserver } from "@/components/scroll-observer";
+import { CommandPalette } from "@/components/command-palette";
 import "./globals.css";
 
 const inter = Inter({
@@ -14,95 +17,186 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: {
-    default: siteConfig.title,
-    template: `%s | ${siteConfig.title}`
-  },
+  title: { default: siteConfig.title, template: `%s | ${siteConfig.title}` },
   description: siteConfig.description,
-  icons: {
-    icon: "/brand/codemelinux-mark.svg"
-  },
-  openGraph: {
-    title: siteConfig.title,
-    description: siteConfig.description,
-    type: "website"
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteConfig.title,
-    description: siteConfig.description
-  }
+  icons: { icon: "/brand/codemelinux-mark.svg" },
+  openGraph: { title: siteConfig.title, description: siteConfig.description, type: "website" },
+  twitter: { card: "summary_large_image", title: siteConfig.title, description: siteConfig.description }
 };
 
 const navItems = [
   { href: "/", label: "Home" },
   { href: "/blog", label: "Writing" },
   { href: "/notes", label: "Discoveries" },
-  { href: "/about", label: "About" },
-  { href: "/studio", label: "Admin" }
+  { href: "/about", label: "About" }
 ];
 
-function Wordmark({ size = "text-2xl" }: { size?: string }) {
-  return (
-    <span className={`wordmark ${size}`} aria-label="CodeMeLinux">
-      code<span className="wordmark-me">me</span>linux
-    </span>
-  );
-}
+const footerNav = {
+  Writing: [
+    { href: "/blog", label: "All Articles" },
+    { href: "/blog?category=code", label: "Code" },
+    { href: "/blog?category=intelligence", label: "Intelligence" },
+    { href: "/blog?category=systems", label: "Systems" }
+  ],
+  Explore: [
+    { href: "/notes", label: "Discoveries" },
+    { href: "/tags", label: "Tags" },
+    { href: "/about", label: "About" }
+  ],
+  Connect: [
+    { href: siteConfig.socials.github, label: "GitHub" },
+    { href: siteConfig.socials.x, label: "X / Twitter" },
+    { href: siteConfig.socials.linkedin, label: "LinkedIn" },
+    { href: `mailto:${siteConfig.email}`, label: siteConfig.email }
+  ]
+};
 
-export default function RootLayout({
-  children
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const posts = getLatestPosts();
+  const notes = getLatestNotes();
+
   return (
     <html lang="en" data-theme="dark" className={inter.variable}>
+      <head>
+        <NoFlashScript />
+      </head>
       <body>
-        <div className="grain" />
-        <div className="shell pb-16 pt-5">
-          <header className="surface sticky top-4 z-20 rounded-lg px-4 py-3">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <Link href="/" className="flex min-w-0 items-center gap-3">
-                <Image
-                  src="/brand/codemelinux-mark.svg"
-                  alt=""
-                  width={54}
-                  height={54}
-                  priority
-                  className="rounded-md border border-[var(--border-strong)]"
-                />
-                <div className="min-w-0">
-                  <p>
-                    <Wordmark />
-                  </p>
-                  <p className="muted truncate font-mono text-xs">
-                    {siteConfig.tagline}
-                  </p>
-                </div>
-              </Link>
-              <nav className="flex flex-wrap gap-2">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="rounded-md border border-transparent px-3 py-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--muted-strong)] transition hover:border-[var(--border-strong)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </nav>
+        <ScrollObserver />
+        <div className="shell" style={{ paddingTop: "20px", paddingBottom: "64px" }}>
+
+          {/* NAV */}
+          <header
+            className="glass"
+            style={{
+              position: "sticky", top: "16px", zIndex: 50,
+              borderRadius: "14px", padding: "11px 20px",
+              display: "flex", justifyContent: "space-between", alignItems: "center",
+              marginBottom: "36px"
+            }}
+          >
+            <Link href="/" style={{ fontFamily: "var(--mono)", fontSize: "16px", fontWeight: 800, color: "var(--text)", textDecoration: "none" }}>
+              code<span className="grad-text">me</span>linux
+            </Link>
+
+            <nav style={{ display: "flex", gap: "2px" }}>
+              {navItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  style={{
+                    fontFamily: "var(--font-sans, system-ui)", fontSize: "13px", fontWeight: 600,
+                    color: "var(--muted)", padding: "6px 13px", borderRadius: "7px",
+                    border: "1px solid transparent", textDecoration: "none",
+                    transition: "all 0.15s"
+                  }}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <CommandPalette
+                posts={posts.map((p) => ({ slug: p.slug, title: p.title, category: p.category }))}
+                notes={notes.map((n) => ({ slug: n.slug, title: n.title }))}
+              />
+              <a
+                href="/feed.xml"
+                title="RSS Feed"
+                aria-label="RSS Feed"
+                style={{
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  width: "32px", height: "32px", borderRadius: "8px",
+                  background: "var(--input-bg)", border: "1px solid var(--border)",
+                  color: "var(--sub)", fontSize: "13px", textDecoration: "none",
+                  transition: "all 0.15s"
+                }}
+              >
+                ◉
+              </a>
+              <ThemeToggle />
             </div>
           </header>
-          <main className="pt-8">{children}</main>
-          <footer className="mt-12 rounded-lg border border-[var(--border)] bg-[rgba(8,15,10,0.72)] px-6 py-8 text-sm text-[var(--muted)]">
-            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <p>
-                <Wordmark size="text-lg" /> publishes field notes across code,
-                intelligence, and systems.
+
+          {/* PAGE CONTENT */}
+          <main>{children}</main>
+
+          {/* FOOTER */}
+          <footer
+            className="glass"
+            style={{ marginTop: "64px", borderRadius: "16px", padding: "40px 40px 28px" }}
+          >
+            <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1fr", gap: "40px", marginBottom: "32px" }}>
+              {/* Brand column */}
+              <div>
+                <span style={{ fontFamily: "var(--mono)", fontSize: "18px", fontWeight: 800, color: "var(--text)", display: "block", marginBottom: "10px" }}>
+                  code<span className="grad-text">me</span>linux
+                </span>
+                <p style={{ fontSize: "13px", color: "var(--muted)", lineHeight: 1.7, maxWidth: "220px", marginBottom: "14px" }}>
+                  Field notes across code, intelligence, and systems.
+                </p>
+                <div style={{ display: "flex", gap: "8px" }}>
+                  {[
+                    { label: "GH", href: siteConfig.socials.github },
+                    { label: "X", href: siteConfig.socials.x },
+                    { label: "LI", href: siteConfig.socials.linkedin }
+                  ].map((s) => (
+                    <a
+                      key={s.label}
+                      href={s.href}
+                      aria-label={s.label}
+                      style={{
+                        display: "inline-flex", alignItems: "center", justifyContent: "center",
+                        width: "30px", height: "30px", borderRadius: "7px",
+                        background: "var(--bg2)", border: "1px solid var(--border)",
+                        fontFamily: "var(--mono)", fontSize: "10px", fontWeight: 700,
+                        color: "var(--sub)", textDecoration: "none"
+                      }}
+                    >
+                      {s.label}
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              {/* Nav columns */}
+              {Object.entries(footerNav).map(([heading, links]) => (
+                <div key={heading}>
+                  <h4 style={{ fontFamily: "var(--mono)", fontSize: "10px", fontWeight: 700, color: "var(--sub)", letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "14px" }}>
+                    {heading}
+                  </h4>
+                  <ul style={{ listStyle: "none", padding: 0, display: "flex", flexDirection: "column", gap: "9px" }}>
+                    {links.map((link) => (
+                      <li key={link.href}>
+                        <Link href={link.href} style={{ fontSize: "13px", color: "var(--muted)", textDecoration: "none" }}>
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            {/* Bottom bar */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "20px", borderTop: "1px solid var(--border)" }}>
+              <p style={{ fontSize: "12px", color: "var(--sub)" }}>
+                © {new Date().getFullYear()} CodeMeLinux · Built with Next.js, Sanity, Vercel
               </p>
-              <p className="font-mono text-xs uppercase tracking-[0.16em]">
-                Next.js App Router / Sanity-ready / Vercel
-              </p>
+              <a
+                href="/feed.xml"
+                aria-label="Subscribe via RSS"
+                style={{
+                  display: "inline-flex", alignItems: "center", gap: "6px",
+                  fontFamily: "var(--mono)", fontSize: "10px", fontWeight: 700,
+                  color: "var(--magenta)",
+                  background: "color-mix(in srgb, var(--magenta) 8%, transparent)",
+                  border: "1px solid color-mix(in srgb, var(--magenta) 25%, transparent)",
+                  padding: "4px 10px", borderRadius: "5px", textDecoration: "none"
+                }}
+              >
+                ◉ RSS Feed
+              </a>
             </div>
           </footer>
         </div>
