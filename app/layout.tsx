@@ -27,9 +27,16 @@ export const metadata: Metadata = {
 
 const navItems = [
   { href: "/", label: "Home" },
-  { href: "/blog", label: "Writing" },
+  {
+    label: "Pages",
+    children: [
+      { href: "/linux",     label: "Linux"     },
+      { href: "/ai-intelli", label: "AI Intelli" },
+      { href: "/code",      label: "Code"      },
+    ],
+  },
   { href: "/notes", label: "Discoveries" },
-  { href: "/about", label: "About" }
+  { href: "/about", label: "About" },
 ];
 
 const footerNav = {
@@ -53,9 +60,9 @@ const footerNav = {
 };
 
 const socialIcons = {
-  github: "https://api.iconify.design/simple-icons:github.svg?color=%23F0F0F0",
-  x: "https://api.iconify.design/simple-icons:x.svg?color=%23F0F0F0",
-  linkedin: "https://api.iconify.design/simple-icons:linkedin.svg?color=%230A66C2"
+  github: "https://api.iconify.design/simple-icons:github.svg",
+  x: "https://api.iconify.design/simple-icons:x.svg",
+  linkedin: "https://api.iconify.design/simple-icons:linkedin.svg"
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -69,12 +76,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <ScrollObserver />
-        <div className="shell" style={{ paddingTop: "20px", paddingBottom: "64px" }}>
+        <div className="shell site-shell" style={{ paddingTop: "20px", paddingBottom: "64px" }}>
 
           {/* NAV */}
           <header
             id="site-nav"
-            className="glass"
+            className="glass site-nav"
             style={{
               position: "sticky", top: "16px", zIndex: 50,
               borderRadius: "14px", padding: "11px 20px",
@@ -123,7 +130,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
             <SiteNavLinks items={navItems} />
 
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <div className="site-nav-actions" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <CommandPalette
                 posts={posts.map((p) => ({ slug: p.slug, title: p.title, category: p.category }))}
                 notes={notes.map((n) => ({ slug: n.slug, title: n.title }))}
@@ -151,10 +158,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
           {/* FOOTER */}
           <footer
-            className="glass"
+            className="glass site-footer"
             style={{ marginTop: "64px", borderRadius: "16px", padding: "40px 40px 28px" }}
           >
-            <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1fr", gap: "40px", marginBottom: "32px" }}>
+            <div className="site-footer-grid" style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1fr", gap: "40px", marginBottom: "32px" }}>
               {/* Brand column */}
               <div>
                 <Link
@@ -215,7 +222,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                         textDecoration: "none"
                       }}
                     >
-                      <img src={s.icon} alt="" aria-hidden="true" style={{ width: "15px", height: "15px", objectFit: "contain" }} />
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          width: "15px",
+                          height: "15px",
+                          background: "var(--text2)",
+                          WebkitMask: `url(${s.icon}) center / contain no-repeat`,
+                          mask: `url(${s.icon}) center / contain no-repeat`,
+                        }}
+                      />
                     </a>
                   ))}
                 </div>
@@ -241,7 +257,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
 
             {/* Bottom bar */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "20px", borderTop: "1px solid var(--border)" }}>
+            <div className="site-footer-bottom" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "20px", borderTop: "1px solid var(--border)" }}>
               <p style={{ fontSize: "12px", color: "var(--sub)" }}>
                 © {new Date().getFullYear()} CodeMeLinux · Built with Next.js, Sanity, Vercel
               </p>
