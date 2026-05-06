@@ -99,7 +99,7 @@ export function SiteNavLinks({ items }: { items: NavItem[] }) {
                     display: "flex",
                     flexDirection: "column",
                     gap: "2px",
-                    minWidth: "140px",
+                    minWidth: "100px",
                     boxShadow: "0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.2)",
                     backdropFilter: "blur(12px)",
                     zIndex: 100,
