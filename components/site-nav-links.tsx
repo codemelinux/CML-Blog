@@ -4,11 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 
-type NavItem = {
-  href?: string;
-  label: string;
-  children?: { href: string; label: string }[];
-};
+type NavItem =
+  | { href: string; label: string; children?: never }
+  | { href?: string; label: string; children: { href: string; label: string }[] };
 
 export function SiteNavLinks({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
@@ -50,7 +48,7 @@ export function SiteNavLinks({ items }: { items: NavItem[] }) {
             <div key={item.label} style={{ position: "relative" }}>
               <button
                 onClick={() => setOpenLabel(isOpen ? null : item.label)}
-                aria-haspopup="true"
+                aria-haspopup={true}
                 aria-expanded={isOpen}
                 style={{
                   fontFamily: "var(--font-sans, system-ui)",
@@ -152,7 +150,7 @@ export function SiteNavLinks({ items }: { items: NavItem[] }) {
         return (
           <Link
             key={item.href}
-            href={item.href!}
+            href={item.href}
             aria-current={isActive ? "page" : undefined}
             style={{
               fontFamily: "var(--font-sans, system-ui)",
