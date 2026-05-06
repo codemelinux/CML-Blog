@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type NavItem =
   | { href: string; label: string; children?: never }
@@ -19,11 +19,14 @@ export function SiteNavLinks({ items }: { items: NavItem[] }) {
         setOpenLabel(null);
       }
     }
+
     function handleEscape(e: KeyboardEvent) {
       if (e.key === "Escape") setOpenLabel(null);
     }
+
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleEscape);
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
@@ -31,12 +34,7 @@ export function SiteNavLinks({ items }: { items: NavItem[] }) {
   }, []);
 
   return (
-    <nav
-      ref={navRef}
-      className="site-nav-links"
-      style={{ display: "flex", gap: "2px", position: "relative" }}
-      aria-label="Primary navigation"
-    >
+    <nav ref={navRef} className="site-nav-links" aria-label="Primary navigation">
       {items.map((item) => {
         if (item.children) {
           const isActive = item.children.some(
@@ -45,99 +43,42 @@ export function SiteNavLinks({ items }: { items: NavItem[] }) {
           const isOpen = openLabel === item.label;
 
           return (
-            <div key={item.label} style={{ position: "relative" }}>
+            <div key={item.label} className="site-nav-dropdown">
               <button
                 onClick={() => setOpenLabel(isOpen ? null : item.label)}
                 aria-haspopup={true}
                 aria-expanded={isOpen}
-                style={{
-                  fontFamily: "var(--font-sans, system-ui)",
-                  fontSize: "13px",
-                  fontWeight: 600,
-                  color: isActive ? "var(--text)" : "var(--nav-text)",
-                  padding: "6px 13px",
-                  borderRadius: "7px",
-                  border: isActive
-                    ? "1px solid color-mix(in srgb, var(--cyan) 28%, transparent)"
-                    : "1px solid transparent",
-                  background: isActive
-                    ? "linear-gradient(145deg, color-mix(in srgb, var(--cyan) 10%, transparent), color-mix(in srgb, var(--purple) 8%, transparent))"
-                    : "transparent",
-                  boxShadow: isActive ? "var(--gloss)" : "none",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "5px",
-                  transition: "all 0.15s",
-                }}
+                className={`site-nav-link site-nav-dropdown-trigger${
+                  isActive ? " is-active" : ""
+                }${isOpen ? " is-open" : ""}`}
               >
                 {item.label}
-                <span
-                  style={{
-                    fontSize: "9px",
-                    opacity: 0.6,
-                    transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
-                    transition: "transform 0.15s",
-                    display: "inline-block",
-                  }}
-                >
-                  ▾
+                <span className="site-nav-chevron" aria-hidden="true">
+                  v
                 </span>
               </button>
 
-              {isOpen && (
-                <div
-                  style={{
-                    position: "absolute",
-                    top: "calc(100% + 8px)",
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    background: "var(--bg)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "10px",
-                    padding: "6px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "2px",
-                    minWidth: "100px",
-                    boxShadow: "0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.2)",
-                    backdropFilter: "blur(12px)",
-                    zIndex: 100,
-                  }}
-                >
-                  {item.children.map((child) => {
-                    const childActive =
-                      pathname === child.href || pathname.startsWith(`${child.href}/`);
-                    return (
-                      <Link
-                        key={child.href}
-                        href={child.href}
-                        onClick={() => setOpenLabel(null)}
-                        style={{
-                          fontFamily: "var(--font-sans, system-ui)",
-                          fontSize: "13px",
-                          fontWeight: 600,
-                          color: childActive ? "var(--text)" : "var(--nav-text)",
-                          padding: "7px 12px",
-                          borderRadius: "6px",
-                          border: childActive
-                            ? "1px solid color-mix(in srgb, var(--cyan) 28%, transparent)"
-                            : "1px solid transparent",
-                          background: childActive
-                            ? "linear-gradient(145deg, color-mix(in srgb, var(--cyan) 10%, transparent), color-mix(in srgb, var(--purple) 8%, transparent))"
-                            : "transparent",
-                          textDecoration: "none",
-                          display: "block",
-                          transition: "all 0.15s",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {child.label}
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
+              <div
+                className={`site-nav-dropdown-menu${isOpen ? " is-open" : ""}`}
+                aria-hidden={!isOpen}
+              >
+                {item.children.map((child) => {
+                  const childActive =
+                    pathname === child.href || pathname.startsWith(`${child.href}/`);
+
+                  return (
+                    <Link
+                      key={child.href}
+                      href={child.href}
+                      onClick={() => setOpenLabel(null)}
+                      className={`site-nav-dropdown-item${childActive ? " is-active" : ""}`}
+                      tabIndex={isOpen ? undefined : -1}
+                    >
+                      {child.label}
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           );
         }
@@ -152,23 +93,7 @@ export function SiteNavLinks({ items }: { items: NavItem[] }) {
             key={item.href}
             href={item.href}
             aria-current={isActive ? "page" : undefined}
-            style={{
-              fontFamily: "var(--font-sans, system-ui)",
-              fontSize: "13px",
-              fontWeight: 600,
-              color: isActive ? "var(--text)" : "var(--nav-text)",
-              padding: "6px 13px",
-              borderRadius: "7px",
-              border: isActive
-                ? "1px solid color-mix(in srgb, var(--cyan) 28%, transparent)"
-                : "1px solid transparent",
-              background: isActive
-                ? "linear-gradient(145deg, color-mix(in srgb, var(--cyan) 10%, transparent), color-mix(in srgb, var(--purple) 8%, transparent))"
-                : "transparent",
-              boxShadow: isActive ? "var(--gloss)" : "none",
-              textDecoration: "none",
-              transition: "all 0.15s",
-            }}
+            className={`site-nav-link${isActive ? " is-active" : ""}`}
           >
             {item.label}
           </Link>
