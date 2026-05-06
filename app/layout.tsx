@@ -6,6 +6,7 @@ import { getLatestPosts, getLatestNotes } from "@/lib/content";
 import { NoFlashScript, ThemeToggle } from "@/components/theme-provider";
 import { ScrollObserver } from "@/components/scroll-observer";
 import { CommandPalette } from "@/components/command-palette";
+import { SiteNavLinks } from "@/components/site-nav-links";
 import "./globals.css";
 
 const inter = Inter({
@@ -51,12 +52,18 @@ const footerNav = {
   ]
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const posts = getLatestPosts();
-  const notes = getLatestNotes();
+const socialIcons = {
+  github: "https://api.iconify.design/simple-icons:github.svg?color=%23F0F0F0",
+  x: "https://api.iconify.design/simple-icons:x.svg?color=%23F0F0F0",
+  linkedin: "https://api.iconify.design/simple-icons:linkedin.svg?color=%230A66C2"
+};
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const posts = await getLatestPosts();
+  const notes = await getLatestNotes();
 
   return (
-    <html lang="en" data-theme="dark" className={inter.variable}>
+    <html lang="en" data-theme="dark" className={inter.variable} suppressHydrationWarning>
       <head>
         <NoFlashScript />
       </head>
@@ -66,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
           {/* NAV */}
           <header
+            id="site-nav"
             className="glass"
             style={{
               position: "sticky", top: "16px", zIndex: 50,
@@ -74,26 +82,46 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               marginBottom: "36px"
             }}
           >
-            <Link href="/" style={{ fontFamily: "var(--mono)", fontSize: "16px", fontWeight: 800, color: "var(--text)", textDecoration: "none" }}>
-              code<span className="grad-text">me</span>linux
+            <Link
+              href="/"
+              aria-label="CodeMeLinux home"
+              style={{
+                textDecoration: "none",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "46px",
+                height: "46px",
+                borderRadius: "12px",
+                padding: "2px",
+                background: "linear-gradient(135deg, var(--cyan), var(--purple), var(--magenta))",
+                boxShadow: "0 0 22px color-mix(in srgb, var(--purple) 38%, transparent)",
+                flexShrink: 0,
+              }}
+            >
+              <span
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  borderRadius: "10px",
+                  background: "color-mix(in srgb, var(--bg) 90%, black)",
+                  border: "1px solid color-mix(in srgb, var(--cyan) 28%, transparent)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  overflow: "hidden",
+                }}
+              >
+                <img
+                  src="/brand/codemelinux-mark.svg"
+                  alt=""
+                  aria-hidden="true"
+                  style={{ width: "36px", height: "36px", objectFit: "contain" }}
+                />
+              </span>
             </Link>
 
-            <nav style={{ display: "flex", gap: "2px" }}>
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  style={{
-                    fontFamily: "var(--font-sans, system-ui)", fontSize: "13px", fontWeight: 600,
-                    color: "var(--muted)", padding: "6px 13px", borderRadius: "7px",
-                    border: "1px solid transparent", textDecoration: "none",
-                    transition: "all 0.15s"
-                  }}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+            <SiteNavLinks items={navItems} />
 
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <CommandPalette
@@ -108,7 +136,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   display: "flex", alignItems: "center", justifyContent: "center",
                   width: "32px", height: "32px", borderRadius: "8px",
                   background: "var(--input-bg)", border: "1px solid var(--border)",
-                  color: "var(--sub)", fontSize: "13px", textDecoration: "none",
+                  color: "var(--nav-text)", fontSize: "13px", textDecoration: "none",
                   transition: "all 0.15s"
                 }}
               >
@@ -129,17 +157,52 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1fr", gap: "40px", marginBottom: "32px" }}>
               {/* Brand column */}
               <div>
-                <span style={{ fontFamily: "var(--mono)", fontSize: "18px", fontWeight: 800, color: "var(--text)", display: "block", marginBottom: "10px" }}>
-                  code<span className="grad-text">me</span>linux
-                </span>
+                <Link
+                  href="/"
+                  aria-label="CodeMeLinux home"
+                  style={{
+                    textDecoration: "none",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "46px",
+                    height: "46px",
+                    borderRadius: "12px",
+                    padding: "2px",
+                    background: "linear-gradient(135deg, var(--cyan), var(--purple), var(--magenta))",
+                    boxShadow: "0 0 22px color-mix(in srgb, var(--purple) 28%, transparent)",
+                    marginBottom: "12px",
+                  }}
+                >
+                  <span
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: "10px",
+                      background: "color-mix(in srgb, var(--bg) 90%, black)",
+                      border: "1px solid color-mix(in srgb, var(--cyan) 28%, transparent)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <img
+                      src="/brand/codemelinux-mark.svg"
+                      alt=""
+                      aria-hidden="true"
+                      style={{ width: "36px", height: "36px", objectFit: "contain" }}
+                    />
+                  </span>
+                </Link>
                 <p style={{ fontSize: "13px", color: "var(--muted)", lineHeight: 1.7, maxWidth: "220px", marginBottom: "14px" }}>
                   Field notes across code, intelligence, and systems.
                 </p>
                 <div style={{ display: "flex", gap: "8px" }}>
                   {[
-                    { label: "GitHub", display: "GH", href: siteConfig.socials.github },
-                    { label: "X / Twitter", display: "X", href: siteConfig.socials.x },
-                    { label: "LinkedIn", display: "LI", href: siteConfig.socials.linkedin }
+                    { label: "GitHub", icon: socialIcons.github, href: siteConfig.socials.github },
+                    { label: "X / Twitter", icon: socialIcons.x, href: siteConfig.socials.x },
+                    { label: "LinkedIn", icon: socialIcons.linkedin, href: siteConfig.socials.linkedin }
                   ].map((s) => (
                     <a
                       key={s.label}
@@ -149,11 +212,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         display: "inline-flex", alignItems: "center", justifyContent: "center",
                         width: "30px", height: "30px", borderRadius: "7px",
                         background: "var(--bg2)", border: "1px solid var(--border)",
-                        fontFamily: "var(--mono)", fontSize: "10px", fontWeight: 700,
-                        color: "var(--sub)", textDecoration: "none"
+                        textDecoration: "none"
                       }}
                     >
-                      {s.display}
+                      <img src={s.icon} alt="" aria-hidden="true" style={{ width: "15px", height: "15px", objectFit: "contain" }} />
                     </a>
                   ))}
                 </div>

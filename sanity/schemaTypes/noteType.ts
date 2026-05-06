@@ -18,6 +18,13 @@ export const noteType = defineType({
       validation: (rule) => rule.required()
     }),
     defineField({
+      name: "excerpt",
+      title: "Excerpt",
+      type: "text",
+      rows: 3,
+      validation: (rule) => rule.max(180)
+    }),
+    defineField({
       name: "publishedAt",
       title: "Published At",
       type: "datetime"

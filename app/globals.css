@@ -3,10 +3,11 @@
 /* ── TOKENS ── */
 :root {
   --mono: Consolas, 'Cascadia Mono', 'Courier New', monospace;
+  --nav-offset: 132px;
 }
 
 [data-theme="dark"] {
-  --bg: #020205;
+  --bg: #0d1520;
   --bg2: rgba(255, 255, 255, 0.025);
   --surface-from: rgba(255, 255, 255, 0.052);
   --surface-to: rgba(255, 255, 255, 0.014);
@@ -26,6 +27,7 @@
   --modal-bg: rgba(2, 2, 5, 0.94);
   --input-bg: rgba(255, 255, 255, 0.04);
   --toggle-bg: rgba(255, 255, 255, 0.06);
+  --nav-text: #ffffff;
 }
 
 [data-theme="light"] {
@@ -33,15 +35,15 @@
   --bg2: rgba(0, 0, 0, 0.025);
   --surface-from: rgba(255, 255, 255, 0.95);
   --surface-to: rgba(255, 255, 255, 0.85);
-  --border: rgba(0, 0, 0, 0.08);
-  --border2: rgba(0, 0, 0, 0.05);
+  --border: rgba(0, 0, 0, 0.10);
+  --border2: rgba(0, 0, 0, 0.06);
   --gloss: 0 1px 0 rgba(255, 255, 255, 0.9) inset;
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
-  --text: #0f0f14;
-  --text2: #2a2a35;
-  --muted: #5a6070;
-  --sub: #9aa0aa;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.10), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.14), 0 4px 16px rgba(0, 0, 0, 0.10);
+  --text: #000000;
+  --text2: #111118;
+  --muted: #3a3d4a;
+  --sub: #6b7080;
   --cyan: #007a5e;
   --purple: #6d28d9;
   --magenta: #be185d;
@@ -49,11 +51,15 @@
   --modal-bg: rgba(248, 248, 252, 0.96);
   --input-bg: rgba(0, 0, 0, 0.03);
   --toggle-bg: rgba(0, 0, 0, 0.06);
+  --nav-text: #000000;
 }
 
 /* ── RESET ── */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--nav-offset);
+}
 body {
   margin: 0;
   min-height: 100vh;
@@ -66,19 +72,11 @@ a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
 ::selection { background: var(--cyan); color: var(--bg); }
 
-/* Dark mode ambient glow */
-[data-theme="dark"] body::before {
-  content: '';
-  position: fixed;
-  top: -80px; left: -5%; right: -5%;
-  height: 500px;
-  background:
-    radial-gradient(ellipse at 20% 0%, rgba(0, 255, 200, 0.09), transparent 52%),
-    radial-gradient(ellipse at 80% 0%, rgba(168, 85, 247, 0.09), transparent 52%);
-  pointer-events: none;
-  z-index: 0;
-  filter: blur(1px);
+[id] {
+  scroll-margin-top: var(--nav-offset);
 }
+
+/* Dark mode ambient glow — disabled for solid black bg */
 
 /* ── LAYOUT ── */
 .shell {
@@ -93,6 +91,42 @@ img { display: block; max-width: 100%; }
   box-shadow: var(--gloss), var(--shadow);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+}
+
+/* ── NAVBAR STATES ── */
+
+/* Dark default (at top) */
+[data-theme="dark"] #site-nav {
+  background: rgba(13, 21, 32, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Dark scrolled */
+[data-theme="dark"] #site-nav.nav-scrolled {
+  background: rgb(13, 21, 32);
+  backdrop-filter: blur(28px) saturate(1.8);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 12px 48px rgba(0,0,0,0.6);
+}
+
+/* Light default (at top) */
+[data-theme="light"] #site-nav {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Light scrolled */
+[data-theme="light"] #site-nav.nav-scrolled {
+  background: rgb(255, 255, 255);
+  backdrop-filter: blur(28px) saturate(1.8);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  border-color: rgba(0, 0, 0, 0.10);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 8px 32px rgba(0,0,0,0.08);
 }
 
 /* ── TYPOGRAPHY ── */
@@ -208,4 +242,20 @@ img { display: block; max-width: 100%; }
     transform: none;
     transition: none;
   }
+}
+
+/* ── NAV SCROLL STATE ── */
+#site-nav {
+  transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease;
+}
+
+[data-theme="dark"] {
+  --surface-scrolled-from: rgb(8, 8, 16);
+  --surface-scrolled-to:   rgb(4, 4, 10);
+  --border-scrolled: rgba(255, 255, 255, 0.18);
+}
+[data-theme="light"] {
+  --surface-scrolled-from: rgb(255, 255, 255);
+  --surface-scrolled-to:   rgb(248, 248, 252);
+  --border-scrolled: rgba(0, 0, 0, 0.12);
 }

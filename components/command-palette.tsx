@@ -90,13 +90,13 @@ export function CommandPalette({
         padding: "6px 12px", borderRadius: "8px",
         background: "var(--input-bg)", border: "1px solid var(--border)",
         cursor: "pointer", boxShadow: "var(--gloss)",
-        fontFamily: "inherit", color: "var(--sub)"
+        fontFamily: "inherit", color: "var(--nav-text)"
       }}
     >
       <span style={{ fontSize: "14px" }}>⌕</span>
       <span style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "12px", fontWeight: 500 }}>Search</span>
       <kbd style={{
-        fontFamily: "var(--mono)", fontSize: "9px", color: "var(--sub)",
+        fontFamily: "var(--mono)", fontSize: "9px", color: "var(--nav-text)",
         background: "var(--bg2)", border: "1px solid var(--border)",
         padding: "1px 5px", borderRadius: "3px"
       }}>⌘K</kbd>

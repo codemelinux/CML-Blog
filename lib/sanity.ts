@@ -1,7 +1,7 @@
 export const sanityInstructions = {
   datasetEnv: "NEXT_PUBLIC_SANITY_DATASET",
   projectEnv: "NEXT_PUBLIC_SANITY_PROJECT_ID",
-  studioPath: "/studio"
+  studioPath: "/admin"
 };
 
 export function isSanityConfigured() {

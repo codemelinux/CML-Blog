@@ -1,4 +1,8 @@
-import { Note, Post, Tag } from "@/lib/types";
+import { cache } from "react";
+import { createClient, groq } from "next-sanity";
+import { toPlainText, type PortableTextBlock } from "@portabletext/react";
+import type { Note, Post, Tag } from "@/lib/types";
+import { isSanityConfigured } from "@/lib/sanity";
 
 const tags: Tag[] = [
   { slug: "linux", label: "Linux" },
@@ -8,7 +12,7 @@ const tags: Tag[] = [
   { slug: "developer-tools", label: "Developer Tools" }
 ];
 
-export const posts: Post[] = [
+const seedPosts: Post[] = [
   {
     slug: "reading-linux-failures-from-the-terminal-up",
     title: "Reading Linux Failures From the Terminal Up",
@@ -88,7 +92,7 @@ Good diagnostic output is narrow, named, and easy to compare across runs.`
   }
 ];
 
-export const notes: Note[] = [
+const seedNotes: Note[] = [
   {
     slug: "logs-are-interface-design",
     title: "Logs are interface design",
@@ -121,36 +125,187 @@ export const notes: Note[] = [
   }
 ];
 
-export function getFeaturedPost() {
+type SanityPost = {
+  title?: string;
+  slug?: string;
+  excerpt?: string;
+  publishedAt?: string;
+  category?: string;
+  featured?: boolean;
+  coverImage?: string;
+  tags?: string[];
+  content?: PortableTextBlock[];
+  seoTitle?: string;
+  seoDescription?: string;
+};
+
+type SanityNote = {
+  title?: string;
+  slug?: string;
+  excerpt?: string;
+  publishedAt?: string;
+  tags?: string[];
+  body?: PortableTextBlock[];
+};
+
+const sanityClient = createClient({
+  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "your-project-id",
+  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || "production",
+  apiVersion: "2026-05-06",
+  useCdn: process.env.NODE_ENV === "production"
+});
+
+const postQuery = groq`*[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
+  title,
+  "slug": slug.current,
+  excerpt,
+  publishedAt,
+  category,
+  featured,
+  "coverImage": coverImage.asset->url,
+  tags,
+  seoTitle,
+  seoDescription,
+  "content": body[]{
+    ...,
+    _type == "image" => {
+      ...,
+      "url": asset->url,
+      "alt": coalesce(alt, "")
+    }
+  }
+}`;
+
+const noteQuery = groq`*[_type == "note" && defined(slug.current)] | order(publishedAt desc) {
+  title,
+  "slug": slug.current,
+  excerpt,
+  publishedAt,
+  tags,
+  "body": body[]{
+    ...,
+    _type == "image" => {
+      ...,
+      "url": asset->url,
+      "alt": coalesce(alt, "")
+    }
+  }
+}`;
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function toTag(value: string): Tag {
+  return { slug: slugify(value), label: value };
+}
+
+function portableTextToString(value: PortableTextBlock[] | undefined) {
+  return value && value.length > 0 ? toPlainText(value) : "";
+}
+
+function estimateReadingTime(value: PortableTextBlock[] | undefined) {
+  const words = portableTextToString(value).split(/\s+/).filter(Boolean).length;
+  return `${Math.max(1, Math.ceil(words / 220))} min read`;
+}
+
+function normalizePost(post: SanityPost): Post | null {
+  if (!post.slug || !post.title) return null;
+  const content = post.content ?? [];
+  return {
+    slug: post.slug,
+    title: post.title,
+    excerpt: post.excerpt || portableTextToString(content).slice(0, 220),
+    publishedAt: post.publishedAt || new Date().toISOString(),
+    readingTime: estimateReadingTime(content),
+    category: post.category || "Code",
+    featured: post.featured,
+    coverImage: post.coverImage,
+    tags: (post.tags ?? []).filter(Boolean).map(toTag),
+    content
+  };
+}
+
+function normalizeNote(note: SanityNote): Note | null {
+  if (!note.slug || !note.title) return null;
+  const body = note.body ?? [];
+  return {
+    slug: note.slug,
+    title: note.title,
+    excerpt: note.excerpt || portableTextToString(body).slice(0, 180),
+    publishedAt: note.publishedAt || new Date().toISOString(),
+    tags: (note.tags ?? []).filter(Boolean).map(toTag),
+    body
+  };
+}
+
+const getContentData = cache(async () => {
+  if (!isSanityConfigured()) {
+    return { posts: seedPosts, notes: seedNotes };
+  }
+
+  try {
+    const [sanityPosts, sanityNotes] = await Promise.all([
+      sanityClient.fetch<SanityPost[]>(postQuery),
+      sanityClient.fetch<SanityNote[]>(noteQuery)
+    ]);
+
+    const posts = sanityPosts.map(normalizePost).filter((post): post is Post => Boolean(post));
+    const notes = sanityNotes.map(normalizeNote).filter((note): note is Note => Boolean(note));
+
+    return {
+      posts: posts.length > 0 ? posts : seedPosts,
+      notes: notes.length > 0 ? notes : seedNotes
+    };
+  } catch {
+    return { posts: seedPosts, notes: seedNotes };
+  }
+});
+
+export async function getFeaturedPost() {
+  const { posts } = await getContentData();
   return posts.find((post) => post.featured) ?? posts[0];
 }
 
-export function getLatestPosts(limit?: number) {
+export async function getLatestPosts(limit?: number) {
+  const { posts } = await getContentData();
   return typeof limit === "number" ? posts.slice(0, limit) : posts;
 }
 
-export function getLatestNotes(limit?: number) {
+export async function getLatestNotes(limit?: number) {
+  const { notes } = await getContentData();
   return typeof limit === "number" ? notes.slice(0, limit) : notes;
 }
 
-export function getPostBySlug(slug: string) {
+export async function getPostBySlug(slug: string) {
+  const { posts } = await getContentData();
   return posts.find((post) => post.slug === slug);
 }
 
-export function getNoteBySlug(slug: string) {
+export async function getNoteBySlug(slug: string) {
+  const { notes } = await getContentData();
   return notes.find((note) => note.slug === slug);
 }
 
-export function getPostsByTag(slug: string) {
+export async function getPostsByTag(slug: string) {
+  const { posts } = await getContentData();
   return posts.filter((post) => post.tags.some((tag) => tag.slug === slug));
 }
 
-export function getNotesByTag(slug: string) {
+export async function getNotesByTag(slug: string) {
+  const { notes } = await getContentData();
   return notes.filter((note) => note.tags.some((tag) => tag.slug === slug));
 }
 
-export function getAllTags() {
-  return tags;
+export async function getAllTags() {
+  const { posts, notes } = await getContentData();
+  const tagMap = new Map<string, Tag>();
+  [...posts, ...notes].flatMap((item) => item.tags).forEach((tag) => tagMap.set(tag.slug, tag));
+  return [...tagMap.values()];
 }
 
 export type Pillar = "code" | "intelligence" | "systems";
@@ -162,16 +317,18 @@ export function getCategoryPillar(category: string): Pillar {
   return "code";
 }
 
-export function getPostsByCategory(pillar: Pillar): Post[] {
-  return posts.filter((p) => getCategoryPillar(p.category) === pillar);
+export async function getPostsByCategory(pillar: Pillar): Promise<Post[]> {
+  const posts = await getLatestPosts();
+  return posts.filter((post) => getCategoryPillar(post.category) === pillar);
 }
 
-export function getCategoryStats(): Record<Pillar, { count: number; latest: Post | undefined }> {
+export async function getCategoryStats(): Promise<Record<Pillar, { count: number; latest: Post | undefined }>> {
+  const posts = await getLatestPosts();
   const pillars: Pillar[] = ["code", "intelligence", "systems"];
   return Object.fromEntries(
-    pillars.map((p) => {
-      const items = getPostsByCategory(p);
-      return [p, { count: items.length, latest: items[0] }];
+    pillars.map((pillar) => {
+      const items = posts.filter((post) => getCategoryPillar(post.category) === pillar);
+      return [pillar, { count: items.length, latest: items[0] }];
     })
   ) as Record<Pillar, { count: number; latest: Post | undefined }>;
 }

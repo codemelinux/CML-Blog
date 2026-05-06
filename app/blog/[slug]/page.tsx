@@ -3,28 +3,39 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RichText } from "@/components/rich-text";
 import { getLatestPosts, getPostBySlug } from "@/lib/content";
+import type { RichTextContent } from "@/lib/types";
 
-export function generateStaticParams() {
-  return getLatestPosts().map((post) => ({ slug: post.slug }));
+export async function generateStaticParams() {
+  const posts = await getLatestPosts();
+  return posts.map((post) => ({ slug: post.slug }));
 }
 
-export function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  return params.then(({ slug }) => {
-    const post = getPostBySlug(slug);
-    return post ? { title: post.title, description: post.excerpt } : { title: "Post Not Found" };
-  });
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
+  return post ? { title: post.title, description: post.excerpt } : { title: "Post Not Found" };
 }
 
-function extractHeadings(content: string) {
+function extractHeadings(content: RichTextContent) {
+  if (typeof content === "string") {
+    return content
+      .split("\n\n")
+      .filter((block) => block.startsWith("## ") || block.startsWith("### "))
+      .map((block) => ({ level: block.startsWith("### ") ? 3 : 2, text: block.startsWith("### ") ? block.slice(4).trim() : block.slice(3).trim() }));
+  }
+
   return content
-    .split("\n\n")
-    .filter((b) => b.startsWith("## ") || b.startsWith("### "))
-    .map((b) => ({ level: b.startsWith("### ") ? 3 : 2, text: b.startsWith("### ") ? b.slice(4).trim() : b.slice(3).trim() }));
+    .filter((block) => block._type === "block" && (block.style === "h2" || block.style === "h3"))
+    .map((block) => ({
+      level: block.style === "h3" ? 3 : 2,
+      text: block.children?.map((child) => "text" in child ? child.text : "").join("").trim() ?? ""
+    }))
+    .filter((heading) => heading.text.length > 0);
 }
 
 export default async function BlogDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlug(slug);
   if (!post) notFound();
 
   const headings = extractHeadings(post.content);

@@ -24,7 +24,7 @@ export function PortfolioNav({ sections }: { sections: Section[] }) {
   }, [sections]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+    <div style={{ display: "flex", flexDirection: "column", flex: 1, fontFamily: "var(--font-sans, system-ui, sans-serif)" }}>
       <nav style={{ display: "flex", flexDirection: "column", gap: "2px", flex: 1 }}>
         {sections.map(({ id, label }) => (
           <a
@@ -32,9 +32,9 @@ export function PortfolioNav({ sections }: { sections: Section[] }) {
             href={`#${id}`}
             style={{
               display: "block",
-              padding: "7px 12px",
-              borderRadius: "8px",
-              fontSize: "13px",
+              padding: "7px 10px",
+              borderRadius: "6px",
+              fontSize: "11px",
               fontWeight: 600,
               textDecoration: "none",
               border: "1px solid transparent",
@@ -53,27 +53,6 @@ export function PortfolioNav({ sections }: { sections: Section[] }) {
         ))}
       </nav>
 
-      <a
-        href="/brand/Benedict_CV.pdf"
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{
-          display: "block",
-          marginTop: "20px",
-          padding: "9px 12px",
-          borderRadius: "8px",
-          fontSize: "11px",
-          fontWeight: 700,
-          fontFamily: "var(--mono)",
-          textAlign: "center",
-          textDecoration: "none",
-          color: "#000",
-          background: "var(--grad)",
-          letterSpacing: "0.04em",
-        }}
-      >
-        ↓ Download CV
-      </a>
     </div>
   );
 }

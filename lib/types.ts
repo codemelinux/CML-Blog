@@ -1,7 +1,11 @@
+import type { PortableTextBlock } from "@portabletext/react";
+
 export type Tag = {
   slug: string;
   label: string;
 };
+
+export type RichTextContent = string | PortableTextBlock[];
 
 export type Post = {
   slug: string;
@@ -13,7 +17,7 @@ export type Post = {
   featured?: boolean;
   coverImage?: string;
   tags: Tag[];
-  content: string;
+  content: RichTextContent;
 };
 
 export type Note = {
@@ -22,5 +26,5 @@ export type Note = {
   excerpt: string;
   publishedAt: string;
   tags: Tag[];
-  body: string;
+  body: RichTextContent;
 };

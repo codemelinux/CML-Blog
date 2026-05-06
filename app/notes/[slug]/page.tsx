@@ -1,25 +1,26 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { RichText } from "@/components/rich-text";
 import { getLatestNotes, getNoteBySlug } from "@/lib/content";
 
-export function generateStaticParams() {
-  return getLatestNotes().map((note) => ({ slug: note.slug }));
+export async function generateStaticParams() {
+  const notes = await getLatestNotes();
+  return notes.map((note) => ({ slug: note.slug }));
 }
 
-export function generateMetadata({
+export async function generateMetadata({
   params
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  return params.then(({ slug }) => {
-    const note = getNoteBySlug(slug);
-    return note
-      ? {
-          title: note.title,
-          description: note.excerpt
-        }
-      : { title: "Note Not Found" };
-  });
+  const { slug } = await params;
+  const note = await getNoteBySlug(slug);
+  return note
+    ? {
+        title: note.title,
+        description: note.excerpt
+      }
+    : { title: "Note Not Found" };
 }
 
 export default async function NoteDetailPage({
@@ -28,7 +29,7 @@ export default async function NoteDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const note = getNoteBySlug(slug);
+  const note = await getNoteBySlug(slug);
 
   if (!note) {
     notFound();
@@ -48,7 +49,9 @@ export default async function NoteDetailPage({
           </span>
         ))}
       </div>
-      <p className="mt-10 text-lg leading-8 text-[var(--muted-strong)]">{note.body}</p>
+      <div className="mt-10">
+        <RichText content={note.body} />
+      </div>
     </article>
   );
 }

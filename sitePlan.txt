@@ -6,8 +6,8 @@ CodeMeLinux is a terminal-styled tech blog for code, intelligence, and systems. 
 Current focus
 - Brand-first redesign to CodeMeLinux.
 - Public routes remain unchanged.
-- Local sample content remains in place until the Sanity content layer is wired to live queries.
-- The embedded Sanity Studio remains scaffolded at /studio.
+- Sanity is the editorial source of truth, with local seed content as a fallback.
+- The embedded Sanity Studio is available at /admin.
 
 Visual language
 - Near-black background with subtle grid/circuit texture.
@@ -24,12 +24,13 @@ Route map
 - /notes/[slug]
 - /tags/[tag]
 - /about
-- /studio
+- /admin
+- /studio redirects to /admin
 - /api/draft-mode/enable
 - /api/draft-mode/disable
 
 Next improvements
-- Replace local sample content with Sanity GROQ queries.
-- Add production Portable Text rendering for code blocks, callouts, images, and links.
+- Add draft preview and webhook revalidation for published Sanity content.
+- Add richer Portable Text serializers for code blocks, callouts, and links.
 - Add RSS and structured article metadata.
 - Export or replace SVG brand assets with final raster logo files if a production logo package is provided.

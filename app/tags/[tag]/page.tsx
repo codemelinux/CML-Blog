@@ -3,8 +3,9 @@ import { NoteCard } from "@/components/note-card";
 import { PostCard } from "@/components/post-card";
 import { getAllTags, getNotesByTag, getPostsByTag } from "@/lib/content";
 
-export function generateStaticParams() {
-  return getAllTags().map((tag) => ({ tag: tag.slug }));
+export async function generateStaticParams() {
+  const tags = await getAllTags();
+  return tags.map((tag) => ({ tag: tag.slug }));
 }
 
 export function generateMetadata({
@@ -24,8 +25,10 @@ export default async function TagPage({
   params: Promise<{ tag: string }>;
 }) {
   const { tag } = await params;
-  const posts = getPostsByTag(tag);
-  const notes = getNotesByTag(tag);
+  const [posts, notes] = await Promise.all([
+    getPostsByTag(tag),
+    getNotesByTag(tag)
+  ]);
 
   return (
     <div className="space-y-8">

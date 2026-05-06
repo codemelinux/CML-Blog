@@ -37,7 +37,7 @@ export function ThemeToggle() {
           aria-label={`Switch to ${t} mode`}
           style={{
             background: t === currentTheme ? "var(--bg2)" : "transparent",
-            color: t === currentTheme ? "var(--text)" : "var(--sub)",
+            color: "var(--nav-text)",
             border: "none",
             cursor: "pointer",
             fontSize: "13px",

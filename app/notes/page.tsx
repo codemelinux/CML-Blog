@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   description: "Short CodeMeLinux notes from debugging, AI engineering, and Linux systems work."
 };
 
-export default function NotesPage() {
-  const notes = getLatestNotes();
+export default async function NotesPage() {
+  const notes = await getLatestNotes();
 
   return (
     <div style={{ marginBottom: "64px" }}>

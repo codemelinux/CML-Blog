@@ -6,6 +6,12 @@ import { NewsletterForm } from "@/components/newsletter-form";
 import { getFeaturedPost, getLatestNotes, getLatestPosts, getCategoryStats } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
 
+const SOCIAL_ICONS: Record<string, string> = {
+  GitHub: "https://api.iconify.design/simple-icons:github.svg?color=%23F0F0F0",
+  "X / Twitter": "https://api.iconify.design/simple-icons:x.svg?color=%23F0F0F0",
+  LinkedIn: "https://api.iconify.design/simple-icons:linkedin.svg?color=%230A66C2",
+};
+
 const PILLAR_CONFIG = [
   { key: "code"         as const, label: "Code",         watermark: ">_", desc: "Readable implementations, tooling, and developer workflows." },
   { key: "intelligence" as const, label: "Intelligence", watermark: "∿",  desc: "AI engineering notes without losing systems discipline."     },
@@ -18,92 +24,99 @@ const PILLAR_COLORS = {
   systems:      { color: "var(--magenta)", borderGrad: "linear-gradient(90deg, var(--magenta), color-mix(in srgb, var(--magenta) 15%, transparent))" }
 } as const;
 
-export default function HomePage() {
-  const featured = getFeaturedPost();
-  const latestPosts = getLatestPosts(3);
-  const latestNotes = getLatestNotes(3);
-  const stats = getCategoryStats();
+export default async function HomePage() {
+  const [featured, latestPosts, latestNotes, allPosts, allNotes, stats] = await Promise.all([
+    getFeaturedPost(),
+    getLatestPosts(3),
+    getLatestNotes(3),
+    getLatestPosts(),
+    getLatestNotes(),
+    getCategoryStats()
+  ]);
 
   return (
     <div>
 
       {/* ── HERO ── */}
       <section
-        className="glass fade-up visible"
+        className="glass fade-up visible visible-static"
         style={{
-          borderRadius: "20px", padding: "52px 56px", marginBottom: "12px",
-          position: "relative", overflow: "hidden"
+          borderRadius: "20px", padding: "52px 56px", marginBottom: "32px",
+          position: "relative", overflow: "hidden",
+          backgroundImage: "url('https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1920&q=80')",
+          backgroundSize: "cover", backgroundPosition: "center"
         }}
       >
+        {/* Dark overlay so text stays readable */}
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, rgba(13,15,13,0.88) 0%, rgba(13,15,13,0.70) 100%)", zIndex: 0 }} />
         {/* Rainbow shimmer bottom edge */}
-        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "1.5px", background: "linear-gradient(90deg, transparent, var(--cyan) 25%, var(--purple) 55%, var(--magenta) 80%, transparent)", opacity: 0.6 }} />
+        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "1.5px", background: "linear-gradient(90deg, transparent, var(--cyan) 25%, var(--purple) 55%, var(--magenta) 80%, transparent)", opacity: 0.6, zIndex: 1 }} />
         {/* Ambient top-left glow */}
-        <div style={{ position: "absolute", top: 0, left: 0, width: "55%", height: "55%", background: "radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--cyan) 6%, transparent), transparent 70%)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", top: 0, left: 0, width: "55%", height: "55%", background: "radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--cyan) 6%, transparent), transparent 70%)", pointerEvents: "none", zIndex: 1 }} />
 
-        <div style={{ display: "grid", gridTemplateColumns: "1.05fr 0.95fr", gap: "56px", alignItems: "center", position: "relative" }}>
-          <div>
-            {/* Pill badge */}
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "5px 12px 5px 8px", borderRadius: "20px", background: "var(--bg2)", border: "1px solid var(--border)", boxShadow: "var(--gloss)", marginBottom: "20px" }}>
-              <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--cyan)", boxShadow: "0 0 8px var(--cyan)", flexShrink: 0, display: "inline-block" }} />
-              <span style={{ fontFamily: "var(--mono)", fontSize: "10px", fontWeight: 700, color: "var(--muted)", letterSpacing: "0.12em", textTransform: "uppercase" }}>CodeMeLinux</span>
+        <div data-theme="dark" style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", position: "relative", zIndex: 2 }}>
+          <div style={{ width: "420px", flexShrink: 0, display: "flex", flexDirection: "column", gap: "24px" }}>
+
+            {/* Terminal panel — reduced size */}
+            <div style={{ borderRadius: "12px", overflow: "hidden", background: "color-mix(in srgb, var(--bg) 80%, transparent)", border: "1px solid var(--border)", boxShadow: "var(--gloss), var(--shadow-lg)", backdropFilter: "blur(12px)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "6px", padding: "8px 12px", background: "var(--bg2)", borderBottom: "1px solid var(--border)" }}>
+                {[["#ff5f57","r"],["#febc2e","y"],["#28c840","g"]].map(([bg, k]) => (
+                  <span key={k} style={{ width: "9px", height: "9px", borderRadius: "50%", background: bg, display: "inline-block" }} />
+                ))}
+                <span style={{ fontFamily: "var(--mono)", fontSize: "9px", color: "var(--sub)", marginLeft: "auto" }}>codemelinux — focus.sh</span>
+              </div>
+              <div style={{ padding: "14px 16px 16px", fontFamily: "var(--mono)", fontSize: "10.5px", lineHeight: 1.8 }}>
+                <span style={{ color: "var(--cyan)" }}>codemelinux@kernel:~$ </span>
+                <span style={{ color: "var(--text2)" }}>./publish --focus</span><br />
+                <span style={{ color: "var(--sub)" }}># what this blog ships:</span><br /><br />
+                {[
+                  <><span key="k1" style={{ color: "var(--purple)" }}>inputs</span>:</>,
+                  "  — Linux debugging traces",
+                  <span key="ai">{"  — "}<span style={{ color: "var(--magenta)" }}>AI engineering</span>{" experiments"}</span>,
+                  "  — production lessons",
+                  "  — code-first explanations",
+                ].map((line, i) => <span key={i} style={{ color: "var(--muted)", paddingLeft: "12px", display: "block" }}>{line}</span>)}
+                <br />
+                {[
+                  <><span key="k2" style={{ color: "var(--purple)" }}>outputs</span>:</>,
+                  "  — essays with working examples",
+                  <span key="disc">{"  — "}<span style={{ color: "var(--cyan)" }}>short discoveries</span></span>,
+                  "  — systems notes worth revisiting",
+                ].map((line, i) => <span key={i} style={{ color: "var(--muted)", paddingLeft: "12px", display: "block" }}>{line}</span>)}
+                <br />
+                <span style={{ color: "var(--cyan)" }}>▸ </span>
+                <span className="cursor-blink" style={{ display: "inline-block", width: "7px", height: "12px", background: "var(--cyan)", opacity: 0.8, verticalAlign: "middle" }} />
+              </div>
             </div>
 
-            <h1 style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "52px", fontWeight: 900, lineHeight: 1.05, letterSpacing: "-0.04em", color: "var(--text)", marginBottom: "20px" }}>
-              tracks the work between<br />
-              <span className="grad-text-anim">terminal output</span><br />
-              and engineering judgment.
-            </h1>
+            {/* Headline + description below terminal */}
+            <div>
+              <h1 style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "32px", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", color: "var(--text)", marginBottom: "12px" }}>
+                tracks the work between<br />
+                <span className="grad-text-anim">terminal output</span><br />
+                and engineering judgment.
+              </h1>
+              <p style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "13px", color: "var(--muted)", lineHeight: 1.75, margin: 0 }}>
+                {siteConfig.tagline}. A tech blog for Linux-first debugging,
+                practical AI systems, code walkthroughs, and the operational notes
+                that make software less mysterious.
+              </p>
+            </div>
 
-            <p style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "15px", color: "var(--muted)", lineHeight: 1.8, maxWidth: "440px", marginBottom: "28px" }}>
-              {siteConfig.tagline}. A tech blog for Linux-first debugging,
-              practical AI systems, code walkthroughs, and the operational notes
-              that make software less mysterious.
-            </p>
+          </div>
 
-            <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-              {/* Primary CTA */}
-              <div style={{ padding: "1.5px", borderRadius: "10px", background: "var(--grad)", boxShadow: "0 0 24px color-mix(in srgb, var(--purple) 32%, transparent)", display: "inline-block" }}>
-                <Link href="/blog" style={{ display: "block", padding: "11px 24px", borderRadius: "8px", background: "var(--bg)", fontFamily: "var(--mono)", fontSize: "12px", fontWeight: 700, color: "var(--text)", letterSpacing: "0.06em", textDecoration: "none" }}>
-                  Explore writing →
-                </Link>
-              </div>
-              <Link href="/notes" style={{ fontFamily: "var(--mono)", fontSize: "12px", fontWeight: 700, color: "var(--purple)", padding: "11px 4px", letterSpacing: "0.06em", textDecoration: "none" }}>
-                Read discoveries →
+          {/* CTAs pinned to bottom-right */}
+          <div style={{ display: "flex", flexDirection: "row", gap: "10px", alignItems: "center" }}>
+            <Link href="/notes" style={{ fontFamily: "var(--mono)", fontSize: "11px", fontWeight: 700, color: "var(--purple)", letterSpacing: "0.06em", textDecoration: "none" }}>
+              Read discoveries →
+            </Link>
+            <div style={{ padding: "1.5px", borderRadius: "10px", background: "var(--grad)", boxShadow: "0 0 24px color-mix(in srgb, var(--purple) 32%, transparent)", display: "inline-block" }}>
+              <Link href="/blog" style={{ display: "block", padding: "10px 22px", borderRadius: "8px", background: "var(--bg)", fontFamily: "var(--mono)", fontSize: "11px", fontWeight: 700, color: "var(--text)", letterSpacing: "0.06em", textDecoration: "none" }}>
+                Explore writing →
               </Link>
             </div>
           </div>
 
-          {/* Terminal panel */}
-          <div style={{ borderRadius: "14px", overflow: "hidden", background: "color-mix(in srgb, var(--bg) 70%, transparent)", border: "1px solid var(--border)", boxShadow: "var(--gloss), var(--shadow-lg)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px", padding: "10px 14px", background: "var(--bg2)", borderBottom: "1px solid var(--border)" }}>
-              {[["#ff5f57","r"],["#febc2e","y"],["#28c840","g"]].map(([bg, k]) => (
-                <span key={k} style={{ width: "10px", height: "10px", borderRadius: "50%", background: bg, display: "inline-block" }} />
-              ))}
-              <span style={{ fontFamily: "var(--mono)", fontSize: "10px", color: "var(--sub)", marginLeft: "auto" }}>codemelinux — focus.sh</span>
-            </div>
-            <div style={{ padding: "18px 18px 20px", fontFamily: "var(--mono)", fontSize: "11.5px", lineHeight: 1.9 }}>
-              <span style={{ color: "var(--cyan)" }}>codemelinux@kernel:~$ </span>
-              <span style={{ color: "var(--text2)" }}>./publish --focus</span><br />
-              <span style={{ color: "var(--sub)" }}># what this blog ships:</span><br /><br />
-              {[
-                <><span key="k1" style={{ color: "var(--purple)" }}>inputs</span>:</>,
-                "  — Linux debugging traces",
-                <span key="ai">{"  — "}<span style={{ color: "var(--magenta)" }}>AI engineering</span>{" experiments"}</span>,
-                "  — production lessons",
-                "  — code-first explanations",
-              ].map((line, i) => <span key={i} style={{ color: "var(--muted)", paddingLeft: "14px", display: "block" }}>{line}</span>)}
-              <br />
-              {[
-                <><span key="k2" style={{ color: "var(--purple)" }}>outputs</span>:</>,
-                "  — essays with working examples",
-                <span key="disc">{"  — "}<span style={{ color: "var(--cyan)" }}>short discoveries</span></span>,
-                "  — systems notes worth revisiting",
-              ].map((line, i) => <span key={i} style={{ color: "var(--muted)", paddingLeft: "14px", display: "block" }}>{line}</span>)}
-              <br />
-              <span style={{ color: "var(--cyan)" }}>▸ </span>
-              <span className="cursor-blink" style={{ display: "inline-block", width: "7px", height: "13px", background: "var(--cyan)", opacity: 0.8, verticalAlign: "middle" }} />
-            </div>
-          </div>
         </div>
       </section>
 
@@ -114,8 +127,8 @@ export default function HomePage() {
       >
         {/* Avatar */}
         <div style={{ width: "52px", height: "52px", borderRadius: "50%", padding: "2px", background: "var(--grad)", boxShadow: "0 0 20px color-mix(in srgb, var(--purple) 30%, transparent)", flexShrink: 0 }}>
-          <div style={{ width: "100%", height: "100%", borderRadius: "50%", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--mono)", fontSize: "20px", fontWeight: 800, color: "var(--text)" }}>
-            B
+          <div style={{ width: "100%", height: "100%", borderRadius: "50%", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+            <img src="/brand/codemelinux-mark.svg" alt="CodeMeLinux" style={{ width: "34px", height: "34px", objectFit: "contain" }} />
           </div>
         </div>
 
@@ -132,7 +145,8 @@ export default function HomePage() {
               { label: "X / Twitter", href: siteConfig.socials.x },
               { label: "LinkedIn", href: siteConfig.socials.linkedin }
             ].map((s) => (
-              <a key={s.label} href={s.href} aria-label={s.label} style={{ fontFamily: "var(--mono)", fontSize: "10px", fontWeight: 700, color: "var(--sub)", padding: "3px 8px", borderRadius: "5px", border: "1px solid var(--border)", background: "var(--bg2)", letterSpacing: "0.06em", textDecoration: "none" }}>
+              <a key={s.label} href={s.href} aria-label={s.label} style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontFamily: "var(--mono)", fontSize: "10px", fontWeight: 700, color: "var(--sub)", padding: "3px 8px", borderRadius: "5px", border: "1px solid var(--border)", background: "var(--bg2)", letterSpacing: "0.06em", textDecoration: "none" }}>
+                <img src={SOCIAL_ICONS[s.label]} alt="" aria-hidden="true" style={{ width: "12px", height: "12px", objectFit: "contain" }} />
                 {s.label}
               </a>
             ))}
@@ -142,8 +156,8 @@ export default function HomePage() {
         {/* Stats */}
         <div style={{ display: "flex", gap: "20px", paddingLeft: "20px", borderLeft: "1px solid var(--border)" }}>
           {[
-            { num: getLatestPosts().length, label: "Articles" },
-            { num: getLatestNotes().length, label: "Notes" },
+            { num: allPosts.length, label: "Articles" },
+            { num: allNotes.length, label: "Notes" },
             { num: 3, label: "Yrs" }
           ].map(({ num, label }) => (
             <div key={label} style={{ textAlign: "center" }}>
@@ -211,10 +225,9 @@ export default function HomePage() {
           className="glass fade-up"
           style={{ borderRadius: "18px", overflow: "hidden", display: "grid", gridTemplateColumns: "1fr 1fr", marginBottom: "14px" }}
         >
-          <div style={{ minHeight: "280px", position: "relative", background: "linear-gradient(135deg, color-mix(in srgb, var(--purple) 18%, transparent), color-mix(in srgb, var(--cyan) 8%, transparent) 50%, color-mix(in srgb, var(--magenta) 10%, transparent))", borderRight: "1px solid var(--border)", overflow: "hidden" }}>
-            <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: "140px", height: "140px", borderRadius: "50%", background: "radial-gradient(circle, color-mix(in srgb, var(--purple) 25%, transparent), color-mix(in srgb, var(--cyan) 10%, transparent), transparent 70%)", filter: "blur(20px)" }} />
-            <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: "180px", height: "180px", borderRadius: "50%", border: "1px solid color-mix(in srgb, var(--purple) 20%, transparent)" }} />
-            <span style={{ position: "absolute", bottom: "16px", left: "16px", fontFamily: "var(--mono)", fontSize: "9px", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--purple)" }}>Featured</span>
+          <div style={{ minHeight: "280px", position: "relative", borderRight: "1px solid var(--border)", overflow: "hidden", backgroundImage: `url('${featured.coverImage}')`, backgroundSize: "cover", backgroundPosition: "center" }}>
+            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, rgba(13,15,32,0.55), rgba(13,15,32,0.25))" }} />
+            <span style={{ position: "absolute", bottom: "16px", left: "16px", fontFamily: "var(--mono)", fontSize: "9px", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#fff", background: "color-mix(in srgb, var(--purple) 30%, transparent)", border: "1px solid color-mix(in srgb, var(--purple) 40%, transparent)", padding: "3px 8px", borderRadius: "4px" }}>Featured</span>
           </div>
           <div style={{ padding: "32px 30px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
             <div>
@@ -248,16 +261,13 @@ export default function HomePage() {
 
       {/* ── SUBSCRIBE STRIP ── */}
       <section
-        className="fade-up"
+        className="glass fade-up"
         style={{
           borderRadius: "18px", padding: "36px 40px", marginBottom: "64px",
           position: "relative", overflow: "hidden",
-          background: "linear-gradient(145deg, color-mix(in srgb, var(--purple) 7%, transparent), color-mix(in srgb, var(--cyan) 4%, transparent), color-mix(in srgb, var(--magenta) 6%, transparent))",
-          border: "1px solid color-mix(in srgb, var(--purple) 18%, transparent)",
-          boxShadow: "var(--gloss), var(--shadow)"
         }}
       >
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "1.5px", background: "var(--grad)", opacity: 0.5 }} />
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "1.5px", background: "linear-gradient(90deg, transparent, var(--cyan) 30%, var(--purple) 70%, transparent)", opacity: 0.5 }} />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "32px", flexWrap: "wrap" }}>
           <div>
             <h3 style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "20px", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--text)", marginBottom: "6px" }}>Get new articles in your inbox.</h3>

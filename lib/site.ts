@@ -7,7 +7,7 @@ export const siteConfig = {
   email: "hello@example.com",
   tagline: "From systems debugging to AI engineering",
   socials: {
-    github: "https://github.com/",
+    github: "https://github.com/codemelinux",
     linkedin: "https://linkedin.com/",
     x: "https://x.com/"
   }

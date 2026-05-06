@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   description: "Systems debugging, AI engineering, Linux tooling, and technical deep dives."
 };
 
-export default function BlogPage() {
-  const posts = getLatestPosts();
+export default async function BlogPage() {
+  const posts = await getLatestPosts();
 
   return (
     <div style={{ marginBottom: "64px" }}>

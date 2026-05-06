@@ -8,7 +8,7 @@ export default defineConfig({
   title: "CodeMeLinux",
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "your-project-id",
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || "production",
-  basePath: "/studio",
+  basePath: "/admin",
   plugins: [structureTool(), visionTool()],
   schema: {
     types: schemaTypes
