@@ -1,55 +1,328 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getLatestPosts } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
+import { PortfolioNav } from "@/components/portfolio-nav";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "About CodeMeLinux and the purpose behind the tech blog."
+  description:
+    "Benedict Odumegwu Ugbaja — Forward-Deployed AI Engineer. Portfolio, projects, skills, and contact.",
 };
 
-export default function AboutPage() {
-  return (
-    <div style={{ display: "grid", gap: "12px", gridTemplateColumns: "0.68fr 0.32fr" }}>
-      <section
-        className="glass"
-        style={{ borderRadius: "16px", padding: "40px 48px" }}
-      >
-        <h1 style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "clamp(2rem, 5vw, 3.5rem)", fontWeight: 900, letterSpacing: "-0.04em", lineHeight: 1.1, color: "var(--text)", marginBottom: "32px" }}>
-          CodeMeLinux is a lab notebook for code, intelligence, and systems.
-        </h1>
-        <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-          {[
-            "This site publishes technical essays and field notes for engineers who like to understand what is happening underneath the abstraction.",
-            "The focus is Linux-first debugging, AI engineering that behaves like a real system, and developer tools that make hard work repeatable.",
-            "The public site is built on Next.js with a Sanity-ready authoring workflow, so long-form articles and short discoveries can grow from the same publishing system."
-          ].map((text, i) => (
-            <p key={i} style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "16px", lineHeight: 1.8, color: "var(--muted)" }}>{text}</p>
-          ))}
-        </div>
-      </section>
+const NAV_SECTIONS = [
+  { id: "hero",      label: "Hero"      },
+  { id: "skills",    label: "Skills"    },
+  { id: "projects",  label: "Projects"  },
+  { id: "education", label: "Education" },
+  { id: "writing",   label: "Writing"   },
+  { id: "contact",   label: "Contact"   },
+];
 
-      <aside
-        className="glass"
-        style={{ borderRadius: "16px", padding: "28px", alignSelf: "start" }}
-      >
-        <p className="eyebrow">Connect</p>
-        <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "12px" }}>
-          {[
-            { label: "GitHub", href: siteConfig.socials.github },
-            { label: "LinkedIn", href: siteConfig.socials.linkedin },
-            { label: "X / Twitter", href: siteConfig.socials.x },
-            { label: siteConfig.email, href: `mailto:${siteConfig.email}` }
-          ].map(({ label, href }) => (
-            <Link
-              key={href}
-              href={href}
-              style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "14px", fontWeight: 500, color: "var(--muted)", textDecoration: "none" }}
-            >
-              {label}
-            </Link>
-          ))}
+const PROJECTS = [
+  {
+    name: "Chorister TimeTable",
+    desc: "Choir planning app — service rosters, shared song library, prayer assignments, and performance ratings.",
+    stack: ["FastAPI", "PostgreSQL", "JavaScript", "HTML/CSS"],
+    github: "https://github.com/codemelinux/Chorister-TimeTable-",
+    live: null,
+  },
+  {
+    name: "JeyLux",
+    desc: "Travel blog platform with custom admin panel — publish destination stories without a CMS dependency.",
+    stack: ["Next.js", "React", "TipTap", "Vercel KV"],
+    github: "https://github.com/codemelinux/JeyLux",
+    live: "https://jey-lux.vercel.app",
+  },
+  {
+    name: "LLM Personal GPT",
+    desc: "End-to-end GPT-style model training and inference framework with data preprocessing and desktop GUI.",
+    stack: ["Python", "PyTorch", "HuggingFace", "Tkinter"],
+    github: "https://github.com/codemelinux/LLM-Personal-GPT",
+    live: null,
+  },
+  {
+    name: "ChoreApp",
+    desc: "Web-based office chore assignment system with interactive calendar view and team management.",
+    stack: ["FastAPI", "SQLite", "Bootstrap", "FullCalendar"],
+    github: "https://github.com/codemelinux/ChoreApp",
+    live: null,
+  },
+] as const;
+
+const EDUCATION = [
+  {
+    degree: "Postgraduate Certificate in Software Engineering",
+    school: "HELP University, Kuala Lumpur",
+    period: "Mar 2019 – Aug 2019",
+    note: "CGPA 3.10",
+  },
+  {
+    degree: "Bachelor of Information Technology (Hons)",
+    school: "HELP University, Kuala Lumpur",
+    period: "Jan 2014 – Dec 2018",
+    note: null,
+  },
+] as const;
+
+const SKILLS = [
+  {
+    label: "Languages",
+    cls: "tag-cyan",
+    tags: ["Python", "JavaScript", "TypeScript", "PHP", "Java", "R", "HTML5 / CSS3"],
+  },
+  {
+    label: "AI / Data",
+    cls: "tag-purple",
+    tags: [
+      "PyTorch", "HuggingFace", "RAG Pipelines", "LLM Production",
+      "Prompt Orchestration", "Pandas", "NumPy",
+      "Cloud (AWS / GCP)", "Codex Agentic Coding", "Agents & Automated Tasks",
+    ],
+  },
+  {
+    label: "Frameworks & Tools",
+    cls: "tag-magenta",
+    tags: ["FastAPI", "ReactJS", "Next.js", "Android SDK", "Firebase / Firestore", "Linux", "Android Studio"],
+  },
+] as const;
+
+export default async function AboutPage() {
+  const latestPosts = await getLatestPosts(3);
+
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "200px 1fr", gap: "40px", alignItems: "start" }}>
+
+      {/* ── SIDEBAR ── */}
+      <aside style={{
+        position: "sticky", top: "96px",
+        height: "calc(100vh - 120px)", overflow: "auto",
+        display: "flex", flexDirection: "column",
+      }}>
+        <div style={{ marginBottom: "16px" }}>
+          <div style={{
+            fontFamily: "var(--mono)", fontSize: "13px",
+            fontWeight: 800, color: "var(--text)", marginBottom: "4px",
+          }}>
+            Benedict U.
+          </div>
+          <div className="eyebrow" style={{ color: "var(--cyan)" }}>AI Engineer</div>
         </div>
+        <PortfolioNav sections={NAV_SECTIONS} />
       </aside>
+
+      {/* ── CONTENT ── */}
+      <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: "24px" }}>
+
+        {/* HERO */}
+        <section id="hero" className="glass fade-up visible visible-static" style={{ borderRadius: "16px", padding: "36px", position: "relative", overflow: "hidden" }}>
+          <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "2px", background: "var(--grad)" }} />
+
+          <div style={{ display: "flex", alignItems: "center", gap: "20px", marginBottom: "20px" }}>
+            <div style={{
+              width: "60px", height: "60px", borderRadius: "50%",
+              background: "var(--grad)", display: "flex", alignItems: "center",
+              justifyContent: "center", fontSize: "24px", fontWeight: 900,
+              color: "#000", flexShrink: 0,
+            }}>B</div>
+            <div>
+              <h1 style={{ fontSize: "clamp(1.4rem, 3vw, 2rem)", fontWeight: 900, letterSpacing: "-0.03em", lineHeight: 1.1, marginBottom: "6px" }}>
+                <span className="grad-text-anim">Benedict Odumegwu Ugbaja</span>
+              </h1>
+              <div style={{ fontFamily: "var(--mono)", fontSize: "11px", fontWeight: 700, color: "var(--cyan)", letterSpacing: "0.06em" }}>
+                Forward-Deployed AI Engineer · Kuala Lumpur, Malaysia
+              </div>
+            </div>
+          </div>
+
+          <p style={{ fontSize: "15px", color: "var(--muted)", lineHeight: 1.75, marginBottom: "24px", maxWidth: "580px" }}>
+            Backend engineer and AI systems builder with a strong foundation in Python, Linux, and LLM integration.
+            Experienced in debugging complex systems, API integrations, and building production-grade tools with growing focus on RAG pipelines and enterprise AI.
+          </p>
+
+          <div style={{ display: "flex", gap: "10px", marginBottom: "24px" }}>
+            <a
+              href="#projects"
+              style={{
+                padding: "9px 22px", borderRadius: "8px",
+                background: "var(--grad)", color: "#000",
+                fontSize: "12px", fontWeight: 700,
+                fontFamily: "var(--mono)", letterSpacing: "0.04em",
+                textDecoration: "none", display: "inline-block",
+              }}
+            >
+              View Projects
+            </a>
+            <a
+              href="/brand/Benedict_CV.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                padding: "9px 22px", borderRadius: "8px",
+                background: "var(--bg2)", color: "var(--muted)",
+                border: "1px solid var(--border)",
+                fontSize: "12px", fontWeight: 700,
+                fontFamily: "var(--mono)", letterSpacing: "0.04em",
+                textDecoration: "none", display: "inline-block",
+              }}
+            >
+              ↓ Download CV
+            </a>
+          </div>
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", paddingTop: "20px", borderTop: "1px solid var(--border)" }}>
+            <span className="tag tag-cyan">🐧 Linux-first</span>
+            <span className="tag tag-purple">🤖 LLM Systems</span>
+            <span className="tag tag-cyan">⚙ Backend Engineering</span>
+            <span className="tag tag-purple">🔗 RAG Pipelines</span>
+            <span className="tag tag-magenta">📱 Android Dev</span>
+          </div>
+        </section>
+
+        {/* SKILLS */}
+        <section id="skills" className="glass fade-up" style={{ borderRadius: "16px", padding: "28px 32px" }}>
+          <p className="eyebrow" style={{ marginBottom: "20px" }}>Skills</p>
+          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+            {SKILLS.map(({ label, tags, cls }) => (
+              <div key={label}>
+                <p className="eyebrow" style={{ marginBottom: "8px" }}>{label}</p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                  {tags.map((t) => <span key={t} className={`tag ${cls}`}>{t}</span>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* PROJECTS */}
+        <section id="projects" className="fade-up">
+          <p className="eyebrow" style={{ marginBottom: "16px" }}>Projects</p>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+            {PROJECTS.map((p) => (
+              <article key={p.name} className="glass" style={{ borderRadius: "14px", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+                <div style={{ height: "2px", background: "var(--grad)", flexShrink: 0 }} />
+                <div style={{ padding: "20px", display: "flex", flexDirection: "column", flex: 1 }}>
+                  <h3 style={{ fontSize: "14px", fontWeight: 800, color: "var(--text)", marginBottom: "8px", letterSpacing: "-0.02em" }}>
+                    {p.name}
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "var(--muted)", lineHeight: 1.65, marginBottom: "12px", flex: 1 }}>
+                    {p.desc}
+                  </p>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "5px", marginBottom: "14px" }}>
+                    {p.stack.map((s) => <span key={s} className="tag tag-cyan">{s}</span>)}
+                  </div>
+                  <div style={{ display: "flex", gap: "8px" }}>
+                    <a href={p.github} target="_blank" rel="noopener noreferrer" className="tag tag-purple" style={{ textDecoration: "none" }}>
+                      GitHub →
+                    </a>
+                    {p.live && (
+                      <a href={p.live} target="_blank" rel="noopener noreferrer" className="tag tag-cyan" style={{ textDecoration: "none" }}>
+                        Live ↗
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* EDUCATION */}
+        <section id="education" className="fade-up">
+          <p className="eyebrow" style={{ marginBottom: "16px" }}>Education</p>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+            {EDUCATION.map(({ degree, school, period, note }) => (
+              <div key={degree} className="glass" style={{ borderRadius: "14px", padding: "20px" }}>
+                <p style={{ fontSize: "13px", fontWeight: 700, color: "var(--text)", marginBottom: "6px", lineHeight: 1.3 }}>
+                  {degree}
+                </p>
+                <p style={{ fontFamily: "var(--mono)", fontSize: "10px", fontWeight: 700, color: "var(--cyan)", marginBottom: "4px" }}>
+                  {school}
+                </p>
+                <p style={{ fontFamily: "var(--mono)", fontSize: "10px", color: "var(--sub)" }}>
+                  {period}{note ? ` · ${note}` : ""}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* RECENT WRITING */}
+        <section id="writing" className="glass fade-up" style={{ borderRadius: "16px", padding: "28px 32px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+            <p className="eyebrow">Recent Writing</p>
+            <Link href="/blog" style={{ fontFamily: "var(--mono)", fontSize: "10px", fontWeight: 700, color: "var(--purple)", textDecoration: "none" }}>
+              View all →
+            </Link>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            {latestPosts.map((post, i) => (
+              <Link
+                key={post.slug}
+                href={`/blog/${post.slug}`}
+                style={{
+                  display: "flex", alignItems: "flex-start", gap: "14px",
+                  padding: "14px 0",
+                  borderBottom: i < latestPosts.length - 1 ? "1px solid var(--border)" : "none",
+                  textDecoration: "none",
+                }}
+              >
+                <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--grad)", marginTop: "6px", flexShrink: 0 }} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{ fontSize: "13px", fontWeight: 700, color: "var(--text)", marginBottom: "4px", lineHeight: 1.3 }}>
+                    {post.title}
+                  </p>
+                  <p style={{ fontFamily: "var(--mono)", fontSize: "10px", color: "var(--sub)" }}>
+                    {post.category} · {post.readingTime}
+                  </p>
+                </div>
+                <span style={{ fontFamily: "var(--mono)", fontSize: "11px", fontWeight: 700, color: "var(--purple)", flexShrink: 0 }}>
+                  Read →
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* CONTACT */}
+        <section id="contact" className="fade-up" style={{ paddingBottom: "16px" }}>
+          <p className="eyebrow" style={{ marginBottom: "16px" }}>Contact</p>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+            {(
+              [
+                { icon: "✉", label: "Email",    value: "benblue47@gmail.com",        href: "mailto:benblue47@gmail.com" },
+                { icon: "⌥", label: "GitHub",   value: "github.com/codemelinux",     href: siteConfig.socials.github },
+                { icon: "◈", label: "LinkedIn", value: "linkedin.com/in/benedict-u",  href: siteConfig.socials.linkedin },
+                { icon: "◉", label: "Location", value: "Kuala Lumpur, Malaysia",      href: null },
+              ] as const
+            ).map(({ icon, label, value, href }) => {
+              const inner = (
+                <div className="glass" style={{ borderRadius: "12px", padding: "16px", display: "flex", alignItems: "center", gap: "12px" }}>
+                  <div style={{
+                    width: "34px", height: "34px", borderRadius: "8px",
+                    background: "color-mix(in srgb, var(--purple) 10%, transparent)",
+                    border: "1px solid color-mix(in srgb, var(--purple) 20%, transparent)",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: "14px", flexShrink: 0,
+                  }}>{icon}</div>
+                  <div>
+                    <p className="eyebrow" style={{ marginBottom: "2px" }}>{label}</p>
+                    <p style={{ fontSize: "12px", fontWeight: 600, color: "var(--text2)" }}>{value}</p>
+                  </div>
+                </div>
+              );
+              return href ? (
+                <a key={label} href={href} target={href.startsWith("mailto") ? undefined : "_blank"} rel="noopener noreferrer" style={{ textDecoration: "none" }}>
+                  {inner}
+                </a>
+              ) : (
+                <div key={label}>{inner}</div>
+              );
+            })}
+          </div>
+        </section>
+
+      </div>
     </div>
   );
 }
