@@ -127,7 +127,14 @@ npm run dev        # Start local dev server
 npm run build      # Create production build
 npm run start      # Serve production build locally
 npm run typecheck  # Run TypeScript check
+npm test           # Check metadata route generation for quoted project paths
 ```
+
+## Production Build Compatibility
+
+Next.js is pinned to 16.2.4 while `patches/next+16.2.4.patch` fixes an upstream metadata-loader quoting bug. Without the patch, a project path containing an apostrophe, such as `Ben's Blog`, produces invalid JavaScript for robots, sitemap, and Open Graph routes.
+
+The `postinstall` script applies the patch automatically after `npm install` or `npm ci` and fails if it cannot apply. Both CommonJS and ESM loader copies serialize the complete error message as a JavaScript string. Keep install scripts enabled. When upgrading Next.js, check whether the upstream bug is fixed and update or remove the patch together with the version pin. Run `npm test` and `npm run build` to verify it.
 
 ## Deployment
 

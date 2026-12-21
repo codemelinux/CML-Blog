@@ -1,0 +1,40 @@
+diff --git a/node_modules/next/dist/build/webpack/loaders/next-metadata-route-loader.js b/node_modules/next/dist/build/webpack/loaders/next-metadata-route-loader.js
+--- a/node_modules/next/dist/build/webpack/loaders/next-metadata-route-loader.js
++++ b/node_modules/next/dist/build/webpack/loaders/next-metadata-route-loader.js
+@@ -1,3 +1,4 @@
++// Developer: Benedict O.
+ "use strict";
+ Object.defineProperty(exports, "__esModule", {
+     value: true
+@@ -30,10 +31,11 @@
+         default: obj
+     };
+ }
++// Returns a safely quoted handler check for project paths containing punctuation.
+ function errorOnBadHandler(resourcePath) {
+     return `
+   if (typeof handler !== 'function') {
+-    throw new Error('Default export is missing in ${JSON.stringify(resourcePath)}')
++    throw new Error(${JSON.stringify('Default export is missing in ' + resourcePath)})
+   }
+   `;
+ }
+diff --git a/node_modules/next/dist/esm/build/webpack/loaders/next-metadata-route-loader.js b/node_modules/next/dist/esm/build/webpack/loaders/next-metadata-route-loader.js
+--- a/node_modules/next/dist/esm/build/webpack/loaders/next-metadata-route-loader.js
++++ b/node_modules/next/dist/esm/build/webpack/loaders/next-metadata-route-loader.js
+@@ -1,12 +1,14 @@
++// Developer: Benedict O.
+ import fs from 'fs';
+ import path from 'path';
+ import { imageExtMimeTypeMap } from '../../../lib/mime-type';
+ import { getLoaderModuleNamedExports } from './utils';
+ import { installBindings } from '../../swc/install-bindings';
++// Returns a safely quoted handler check for project paths containing punctuation.
+ function errorOnBadHandler(resourcePath) {
+     return `
+   if (typeof handler !== 'function') {
+-    throw new Error('Default export is missing in ${JSON.stringify(resourcePath)}')
++    throw new Error(${JSON.stringify('Default export is missing in ' + resourcePath)})
+   }
+   `;
+ }
