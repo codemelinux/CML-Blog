@@ -22,6 +22,17 @@ function shellBlock(key: string, code: string): PortableTextBlock & { language: 
 const EPISODE_ONE_CONTENT: PortableTextBlock[] = [
   textBlock("intro", "You run a Linux script, and the terminal answers with two words: permission denied. It is tempting to paste a fix, especially when an AI assistant confidently suggests sudo. Before changing anything, ask a smaller question: what is the system refusing to let this user do?"),
   textBlock("episode", "In the first CodeMeLinux episode, I use a deliberately harmless file called backup.sh. Despite its name, it only prints a message. There is no backup job, no system configuration to change, and no reason for it to run as an administrator. That makes it a useful place to learn a habit I want to carry through this blog: inspect first, change only what the evidence supports, then verify."),
+  {
+    _type: "block",
+    _key: "watch-episode",
+    style: "normal",
+    markDefs: [{ _type: "link", _key: "episode-video", href: "https://www.youtube.com/watch?v=vNwx26YZcP4" }],
+    children: [
+      { _type: "span", _key: "watch-intro", text: "Prefer to watch the walkthrough? ", marks: [] },
+      { _type: "span", _key: "watch-link", text: "Watch Episode One On YouTube", marks: ["episode-video"] },
+      { _type: "span", _key: "watch-end", text: ".", marks: [] }
+    ]
+  },
   textBlock("setup-heading", "The Setup: A Script You Own", "h2"),
   textBlock("setup", "Imagine that you are signed in as alex, working in your own directory. You have already opened backup.sh and checked its contents. For this example, the entire script is:"),
   shellBlock("script", '#!/bin/bash\nprintf \'Test script ran. No backup was performed.\\n\''),
