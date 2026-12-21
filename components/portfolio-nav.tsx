@@ -1,13 +1,15 @@
-// components/portfolio-nav.tsx
+// Developer: Benedict O.
 "use client";
 
 import { useEffect, useState } from "react";
 
 type Section = { id: string; label: string };
 
+// Renders the About sidebar section links, highlighting whichever section is currently in view
 export function PortfolioNav({ sections }: { sections: Section[] }) {
   const [active, setActive] = useState(sections[0]?.id ?? "");
 
+  // Side effect: observes each About section and marks it active while it crosses the middle band of the viewport
   useEffect(() => {
     const observers: IntersectionObserver[] = [];
     sections.forEach(({ id }) => {
@@ -24,35 +26,19 @@ export function PortfolioNav({ sections }: { sections: Section[] }) {
   }, [sections]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", flex: 1, fontFamily: "var(--font-sans, system-ui, sans-serif)" }}>
-      <nav style={{ display: "flex", flexDirection: "column", gap: "2px", flex: 1 }}>
-        {sections.map(({ id, label }) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            style={{
-              display: "block",
-              padding: "7px 10px",
-              borderRadius: "6px",
-              fontSize: "11px",
-              fontWeight: 600,
-              textDecoration: "none",
-              border: "1px solid transparent",
-              transition: "all 0.15s",
-              color: active === id ? "var(--purple)" : "var(--muted)",
-              background: active === id
-                ? "color-mix(in srgb, var(--purple) 8%, transparent)"
-                : "transparent",
-              borderColor: active === id
-                ? "color-mix(in srgb, var(--purple) 20%, transparent)"
-                : "transparent",
-            }}
-          >
-            {label}
-          </a>
-        ))}
-      </nav>
-
-    </div>
+    <nav aria-label="About sections" className="flex flex-col gap-1">
+      {sections.map(({ id, label }) => (
+        <a
+          key={id}
+          href={`#${id}`}
+          aria-current={active === id ? "true" : undefined}
+          className={active === id
+            ? "rounded-lg bg-ref-ice px-3 py-2 text-sm font-bold text-ref-black transition-colors"
+            : "rounded-lg px-3 py-2 text-sm font-medium text-ref-muted transition-colors hover:text-ref-black"}
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
   );
 }

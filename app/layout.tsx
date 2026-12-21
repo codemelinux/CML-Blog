@@ -1,5 +1,5 @@
 // Developer: Benedict O.
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { siteConfig } from "@/lib/site";
 import { NoFlashScript } from "@/components/theme-provider";
@@ -28,6 +28,13 @@ const jetBrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains",
   display: "swap"
 });
+
+// Phone-first viewport: device width with cover so notched screens use safe-area insets in CSS
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover"
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),

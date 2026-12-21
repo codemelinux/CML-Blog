@@ -4,43 +4,41 @@ import Link from "next/link";
 import { LandingHeader } from "@/components/landing-header";
 import { LandingFooter } from "@/components/landing-footer";
 import { LandingSubscribeForm } from "@/components/landing-subscribe-form";
+import { NoteCard } from "@/components/note-card";
 import { getCategoryPillar, getFeaturedPost, getLatestNotes, getLatestPosts } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
+import "./landing-showcase.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "CodeMeLinux — Engineering Showcase" },
+  title: { absolute: "CodeMeLinux: Engineering Showcase" },
   description: siteConfig.description
 };
-
-// Cover shown when a post has no artwork yet, so showcase cards never render an empty image area
-const FALLBACK_COVER =
-  "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=80";
 
 // Pillar cards in reading order; Linux Systems is featured (black card) to mirror the design hierarchy
 const PILLAR_CARDS = [
   {
-    label: "Code Implementations",
+    label: "Code",
     description: "Single-binary Rust and Python CLI tools that make team debugging repeatable.",
     href: "/code",
     glyph: ">_",
     featured: false
   },
   {
-    label: "Linux Systems",
+    label: "Linux & Systems",
     description: "Kernel OOM kills, cgroup v2 throttling, and reading production failures from the terminal up.",
     href: "/linux",
     glyph: "#",
     featured: true
   },
   {
-    label: "AI Intelligence",
+    label: "AI & Intelligence",
     description: "Retrieval pipelines, semantic caches, and deterministic eval harnesses for production LLMs.",
     href: "/ai-intelli",
     glyph: "∿",
     featured: false
   },
   {
-    label: "Field Discoveries",
+    label: "Field notes",
     description: "Concise, text-first notes captured straight from live debugging and model serving runs.",
     href: "/notes",
     glyph: "bolt",
@@ -53,19 +51,13 @@ function formatShowcaseDate(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-// Returns the compact reading-time badge such as "8 min" from a full readingTime string
-function formatReadBadge(readingTime: string | undefined): string {
-  if (!readingTime) return "5 min";
-  return readingTime.replace(/\s+read$/, "");
-}
-
 // Returns the pillar label (Systems, Code, or Intelligence) for an article category string
 function pillarLabelFor(category: string): string {
   const pillar = getCategoryPillar(category);
   return pillar.charAt(0).toUpperCase() + pillar.slice(1);
 }
 
-// Renders the home landing page: dark hero with terminal card, stack strip, pillars, two showcases, subscribe banner, and footer
+// Returns the original terminal hero and topic cards followed by an editorial reading section.
 export default async function HomePage() {
   const [featured, allPosts, allNotes] = await Promise.all([
     getFeaturedPost(),
@@ -73,34 +65,34 @@ export default async function HomePage() {
     getLatestNotes()
   ]);
 
-  // Second showcase uses the next article's cover when one exists, so both cards show real post artwork
-  const secondCover = allPosts[1]?.coverImage ?? FALLBACK_COVER;
+  // Keep the lead essay out of the supporting list so each recommendation adds a new read.
+  const readingList = allPosts.filter((post) => post.slug !== featured?.slug).slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-ref-white font-body text-ref-black antialiased">
+    <div className="cml-site cml-showcase">
+      <LandingHeader
+        posts={allPosts.map((post) => ({ slug: post.slug, title: post.title, category: post.category }))}
+        notes={allNotes.map((note) => ({ slug: note.slug, title: note.title }))}
+      />
+      <main id="main-content" tabIndex={-1}>
 
       {/* 1. Dark hero: headline and actions on the left, terminal card centre, author and counts on the right */}
       <section className="landing-hero-glow text-ref-white">
-        <LandingHeader
-          posts={allPosts.map((p) => ({ slug: p.slug, title: p.title, category: p.category }))}
-          notes={allNotes.map((n) => ({ slug: n.slug, title: n.title }))}
-        />
-
-        <div className="mx-auto grid max-w-[1160px] grid-cols-1 items-center gap-10 px-6 pb-20 pt-8 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-[1160px] grid-cols-1 items-center gap-10 px-5 pb-16 pt-6 sm:px-6 lg:grid-cols-12 lg:pb-20 lg:pt-8">
           {/* Left: headline, one-line pitch, one primary and one secondary action */}
           <div className="flex flex-col gap-5 lg:col-span-4">
-            <h1 className="text-balance font-display text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl">
+            <h1 className="text-balance font-display text-[32px] font-extrabold leading-[1.12] tracking-tight sm:text-5xl sm:leading-[1.06]">
               Engineering judgment from the terminal up
             </h1>
             <p className="max-w-sm text-sm leading-relaxed text-white/75">
-              From systems debugging to AI engineering — Linux postmortems, production retrieval pipelines, and repeatable CLI tools.
+              From systems debugging to AI engineering: Linux postmortems, production retrieval pipelines, and repeatable CLI tools.
             </p>
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              <Link href="/blog" className="rounded-full bg-ref-neon px-6 py-3 text-sm font-semibold text-ref-black transition-colors hover:bg-ref-neon-hover">
-                Read Latest
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+              <Link href="/blog" className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-ref-neon px-6 py-3 text-sm font-semibold text-ref-black transition-colors hover:bg-ref-neon-hover">
+                Browse articles
               </Link>
-              <Link href="/about" className="text-sm font-medium text-white/85 transition-colors hover:text-ref-neon">
-                About Benedict →
+              <Link href="/about" className="inline-flex min-h-[44px] items-center justify-center text-sm font-medium text-white/85 transition-colors hover:text-ref-neon sm:justify-start">
+                About Benedict O. Ugbaja →
               </Link>
             </div>
           </div>
@@ -116,19 +108,19 @@ export default async function HomePage() {
                 </div>
                 <span className="font-mono text-xs text-white/60">codemelinux - focus.sh</span>
               </div>
-              <div className="flex flex-col gap-2 p-5 font-mono text-xs leading-relaxed">
+              <div className="cml-terminal-lines flex flex-col gap-2 p-5 font-mono text-xs leading-relaxed">
                 <div><span className="font-bold text-ref-neon">benedict@kl:~$</span> ./publish --focus</div>
                 <div className="text-white/70">inputs&nbsp;&nbsp;→ dmesg, /proc/pressure, eval-runs</div>
                 <div className="text-white/70">pillars → <span className="text-ref-neon">Code</span> · Intelligence · Systems</div>
                 <div className="text-white/70">host&nbsp;&nbsp;&nbsp;&nbsp;→ Kuala Lumpur · Forward-Deployed AI</div>
                 {/* Latest article row: reading time comes from the featured post so the card never goes stale */}
-                <div className="mt-2 flex items-center justify-between rounded-xl border border-white/10 bg-black/50 p-3">
-                  <span className="text-white/80">Latest · {featured?.readingTime ?? "5 min read"}</span>
-                  <span className="rounded-full bg-ref-neon px-2.5 py-1 font-mono text-xs font-bold text-ref-black">Live</span>
-                </div>
+                <Link href={featured ? `/blog/${featured.slug}` : "/blog"} className="cml-terminal-latest mt-2 rounded-xl border border-white/10 bg-black/50 p-3">
+                  <span className="text-white/65">Featured · {featured?.readingTime ?? "Articles"}</span>
+                  <span className="mt-2 block font-semibold text-white">{featured?.title ?? "Explore the engineering notebook"} →</span>
+                </Link>
                 <div className="flex items-center gap-1 pt-1">
                   <span className="font-bold text-ref-neon">benedict@kl:~$</span>
-                  <span className="cursor-blink inline-block h-3.5 w-2 bg-ref-neon" aria-hidden="true" />
+                  <span className="inline-block h-3.5 w-2 bg-ref-neon" aria-hidden="true" />
                 </div>
               </div>
             </div>
@@ -137,12 +129,12 @@ export default async function HomePage() {
           {/* Right: author line and real content counts */}
           <div className="flex flex-col gap-6 lg:col-span-3">
             <p className="text-sm leading-relaxed text-white/75">
-              Published by <strong className="text-white">Benedict Odumegwu Ugbaja</strong>, Forward-Deployed AI Engineer in Kuala Lumpur.
+              Published by <strong className="text-white">Benedict O. Ugbaja</strong>, Forward-Deployed AI Engineer in Kuala Lumpur.
             </p>
             <div className="flex items-center gap-3">
               <img
                 src="/brand/codemelinux-mark.svg"
-                alt="Benedict Odumegwu Ugbaja"
+                alt="Benedict O. Ugbaja"
                 className="h-10 w-10 rounded-full border-2 border-ref-neon bg-white object-contain p-1"
               />
               <div className="text-xs">
@@ -151,14 +143,14 @@ export default async function HomePage() {
               </div>
             </div>
             {/* Counts are wired to the published posts and notes, so they grow with the archive instead of being fixed claims */}
-            <div className="flex flex-col gap-4 border-t border-white/10 pt-2 tabular-nums">
+            <div className="grid grid-cols-2 gap-4 border-t border-white/10 pt-4 tabular-nums lg:flex lg:flex-col">
               <div>
-                <div className="font-display text-3xl font-extrabold text-ref-neon">{allPosts.length}+</div>
+                <Link href="/blog" className="inline-block py-1 font-display text-3xl font-extrabold text-ref-neon">{allPosts.length}</Link>
                 <div className="text-xs text-white/70">Deep-dive engineering articles</div>
               </div>
               <div>
-                <div className="font-display text-3xl font-extrabold text-ref-neon">{allNotes.length}+</div>
-                <div className="text-xs text-white/70">Short field discoveries</div>
+                <Link href="/blog?type=note" className="inline-block py-1 font-display text-3xl font-extrabold text-ref-neon">{allNotes.length}</Link>
+                <div className="text-xs text-white/70">Quick reads</div>
               </div>
             </div>
           </div>
@@ -166,10 +158,10 @@ export default async function HomePage() {
       </section>
 
       {/* 2. Stack strip: the production topics the writing concentrates on */}
-      <section className="border-b border-ref-border bg-ref-white px-6 py-10">
+      <section className="border-b border-ref-border bg-ref-white px-5 py-8 sm:px-6 lg:py-10">
         <div className="mx-auto flex max-w-[1160px] flex-col items-center gap-5 text-center">
           <p className="text-xs font-medium text-ref-muted">Focused on production-grade systems engineering, observability, and applied LLM infrastructure</p>
-          <div className="flex flex-wrap items-center justify-center gap-8 font-display text-lg font-bold text-ref-black sm:gap-12">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 font-display text-base font-bold text-ref-black sm:gap-x-12 sm:text-lg">
             <span>Linux Kernel</span>
             <span className="font-mono text-base">eBPF / PSI</span>
             <span>vLLM Serving</span>
@@ -181,18 +173,18 @@ export default async function HomePage() {
       </section>
 
       {/* 3. Pillars split: framing copy on the left, discipline cards on the right */}
-      <section id="pillars" className="bg-ref-ice px-6 py-20">
-        <div className="mx-auto grid max-w-[1160px] grid-cols-1 items-center gap-12 lg:grid-cols-12">
+      <section id="pillars" className="bg-ref-ice px-5 py-14 sm:px-6 lg:py-20">
+        <div className="mx-auto grid max-w-[1160px] grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="flex flex-col items-start gap-5 lg:col-span-5">
             <span className="inline-block h-1 w-8 bg-ref-black" aria-hidden="true" />
-            <h2 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-ref-black">
+            <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-ref-black sm:text-4xl">
               Three pillars.<br />One terminal workflow
             </h2>
             <p className="max-w-md text-sm leading-relaxed text-ref-muted">
-              Every essay and field note belongs to one of three core disciplines—Code, Intelligence, or Systems—keeping implementation details tied to real production behaviour.
+              Every essay and field note belongs to one of three core disciplines (Code, Intelligence, or Systems), keeping implementation details tied to real production behaviour.
             </p>
-            <Link href="/blog" className="rounded-full bg-ref-black px-6 py-3 text-sm font-semibold text-ref-white transition-colors hover:bg-ref-ink">
-              Browse Pillars
+            <Link href="/blog" className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-ref-black px-6 py-3 text-sm font-semibold text-ref-white transition-colors hover:bg-ref-ink">
+              All articles
             </Link>
           </div>
 
@@ -203,8 +195,8 @@ export default async function HomePage() {
                 key={card.label}
                 href={card.href}
                 className={card.featured
-                  ? "flex flex-col gap-3 rounded-2xl bg-ref-black p-6 text-ref-white shadow-lg transition-colors hover:bg-ref-ink"
-                  : "flex flex-col gap-3 rounded-2xl border border-ref-border bg-ref-white p-6 shadow-sm transition-colors hover:border-ref-black/30"}
+                  ? "flex flex-col gap-3 rounded-2xl bg-ref-black p-5 text-ref-white shadow-lg transition-colors hover:bg-ref-ink sm:p-6"
+                  : "flex flex-col gap-3 rounded-2xl border border-ref-border bg-ref-white p-5 shadow-sm transition-colors hover:border-ref-black/30 sm:p-6"}
               >
                 {/* Glyph chip: same 40px box and type size on every card, colour only from the text role */}
                 <span
@@ -231,101 +223,64 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 4. Alternating showcases: featured article first, production tooling second */}
-      <section className="bg-ref-white px-6 py-20">
-        <div className="mx-auto flex max-w-[1160px] flex-col gap-24">
-
-          {/* Showcase A: featured post from Sanity (seed fallback), linked to the article page */}
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            <div className="relative flex justify-center lg:col-span-6">
-              <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ref-mint" aria-hidden="true" />
-              <Link
-                href={`/blog/${featured?.slug ?? "reading-linux-failures-from-the-terminal-up"}`}
-                className="relative z-10 block w-full max-w-[440px] overflow-hidden rounded-2xl bg-ref-black text-ref-white shadow-xl"
-              >
-                <img
-                  src={featured?.coverImage ?? FALLBACK_COVER}
-                  alt={featured?.title ?? "Reading Linux Failures From the Terminal Up"}
-                  className="h-44 w-full object-cover"
-                />
-                <div className="flex items-center justify-between p-5">
-                  <div>
-                    <span className="font-mono text-xs text-ref-neon">
-                      {pillarLabelFor(featured?.category ?? "Systems")} · {formatShowcaseDate(featured?.publishedAt ?? "2026-04-22")}
-                    </span>
-                    <div className="mt-0.5 font-display text-base font-bold">{featured?.title ?? "Reading Linux Failures From the Terminal Up"}</div>
-                  </div>
-                  <span className="rounded-full bg-ref-neon px-3 py-1 font-mono text-xs font-bold text-ref-black">
-                    {formatReadBadge(featured?.readingTime)}
-                  </span>
-                </div>
-              </Link>
-            </div>
-
-            <div className="flex flex-col items-start gap-4 lg:col-span-6">
-              <span className="font-mono text-xs font-bold text-ref-muted">Featured deep dive</span>
-              <h2 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-ref-black">
-                Reading Linux Failures From the Terminal Up
-              </h2>
-              <p className="max-w-md text-sm leading-relaxed text-ref-muted">
-                When dashboards lag behind reality, /proc/pressure, dmesg, and ss isolate cgroup throttling and socket drops in minutes.
-              </p>
-              <Link
-                href={`/blog/${featured?.slug ?? "reading-linux-failures-from-the-terminal-up"}`}
-                className="rounded-full bg-ref-black px-6 py-3 text-sm font-semibold text-ref-white transition-colors hover:bg-ref-ink"
-              >
-                Read Deep Dive
-              </Link>
-            </div>
-          </div>
-
-          {/* Showcase B: production AI and tooling, with the next post's cover as the card image */}
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            <div className="order-2 flex flex-col items-start gap-4 lg:order-1 lg:col-span-6">
-              <span className="font-mono text-xs font-bold text-ref-muted">Production AI and tooling</span>
-              <h2 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-ref-black">
-                Built for production AI &amp; observability
-              </h2>
-              <p className="max-w-md text-sm leading-relaxed text-ref-muted">
-                From deterministic RAG evaluation harnesses to lightweight Rust eBPF daemons, explore the open-source systems behind the writing.
-              </p>
-              <Link href="/about" className="rounded-full bg-ref-black px-6 py-3 text-sm font-semibold text-ref-white transition-colors hover:bg-ref-ink">
-                View Portfolio
-              </Link>
-            </div>
-
-            <div className="relative order-1 flex justify-center lg:order-2 lg:col-span-6">
-              <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ref-mint" aria-hidden="true" />
-              <div className="relative z-10 w-full max-w-[440px] overflow-hidden rounded-2xl bg-ref-black text-ref-white shadow-xl">
-                <img
-                  src={secondCover}
-                  alt="AI retrieval pipeline"
-                  className="h-44 w-full object-cover"
-                />
-                <div className="flex items-center justify-between p-5">
-                  <div>
-                    <span className="font-mono text-xs text-ref-neon">evalgate · psi-watch</span>
-                    <div className="mt-0.5 font-display text-base font-bold">41% Lower p95 Latency</div>
-                  </div>
-                  <span className="rounded-full bg-ref-neon px-3 py-1 font-mono text-xs font-bold text-ref-black">KL · MY</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Closing subscribe banner: black panel, mail-app signup form, RSS mentioned in the copy */}
-          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-ref-black p-8 text-ref-white md:flex-row md:items-center">
-            <div className="max-w-md">
-              <span className="font-mono text-xs font-bold text-ref-neon">Subscribe</span>
-              <h2 className="mt-1 font-display text-2xl font-bold">Monthly engineering dispatches</h2>
-              <p className="mt-1 text-xs text-white/75">Receive new articles and field notes by email, or follow the plain RSS feed.</p>
-            </div>
-            <LandingSubscribeForm />
-          </div>
+      {/* The editorial section starts with one lead essay, then offers shorter routes into the archive. */}
+      <section className="cml-editorial cml-container" aria-labelledby="reading-room">
+        <div className="cml-editorial-masthead">
+          <div><p className="cml-editorial-kicker">The CodeMeLinux journal</p><h2 id="reading-room">The reading room</h2></div>
+          <p>Long reads. Small discoveries.<br />A closer look at how systems work.</p>
         </div>
-      </section>
 
-      {/* 5. Footer */}
+        {featured ? (
+          <article className="cml-editorial-lead">
+            {/* A single large image and an uninterrupted headline replace the duplicated article card. */}
+            <div>
+              {featured.coverImage && <Link href={`/blog/${featured.slug}`} className="cml-editorial-image-link" tabIndex={-1} aria-hidden="true"><img src={featured.coverImage} alt="" className="cml-editorial-image" loading="lazy" /></Link>}
+              <p className="cml-editorial-caption">{pillarLabelFor(featured.category)} <span aria-hidden="true">/</span> <time dateTime={featured.publishedAt}>{formatShowcaseDate(featured.publishedAt)}</time> <span aria-hidden="true">/</span> {featured.readingTime}</p>
+            </div>
+            <div className="cml-editorial-lead-copy">
+              <p className="cml-editorial-kicker">Featured essay</p>
+              <h3><Link href={`/blog/${featured.slug}`}>{featured.title}</Link></h3>
+              <p>{featured.excerpt}</p>
+              <div className="cml-editorial-byline"><span aria-hidden="true">&gt;_</span><Link href="/about">By Benedict O. Ugbaja</Link></div>
+              <Link href={`/blog/${featured.slug}`} className="cml-editorial-button">Read the essay <span aria-hidden="true">→</span></Link>
+            </div>
+          </article>
+        ) : <p className="cml-empty">The first essay will appear here when it’s published.</p>}
+
+        <div className="cml-editorial-columns">
+          <section aria-labelledby="explore-writing">
+            <div className="cml-editorial-heading"><h2 id="explore-writing">Continue exploring</h2><Link href="/blog">All articles →</Link></div>
+            {readingList.length > 0 ? <div className="cml-editorial-stories">{readingList.map((post, index) => (
+              <article className="cml-editorial-story" key={post.slug}>
+                <span className="cml-editorial-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <div><p className="cml-editorial-kicker">{pillarLabelFor(post.category)} · {post.readingTime}</p><h3><Link href={`/blog/${post.slug}`}>{post.title}</Link></h3><p>{post.excerpt}</p></div>
+                <Link className="cml-editorial-story-arrow" href={`/blog/${post.slug}`} aria-label={`Read ${post.title}`}>↗</Link>
+              </article>
+            ))}</div> : <p className="cml-empty">More essays are on the way. Explore the field notes below.</p>}
+          </section>
+
+          {/* Author context has its own quiet column, rather than another competing promotional showcase. */}
+          <aside className="cml-editorial-desk" aria-labelledby="behind-writing">
+            <span className="cml-editorial-desk-mark" aria-hidden="true">&gt;_</span>
+            <p className="cml-editorial-kicker">Behind the writing</p>
+            <h2 id="behind-writing">Built in practice.<br />Written to be useful.</h2>
+            <p>I’m Benedict O. Ugbaja, a full-stack engineer and AI systems builder in Kuala Lumpur. These essays come from working across Linux systems, production AI, and the tools that connect them.</p>
+            <p>From RAG evaluation harnesses to small debugging tools, the aim is the same: make the next problem easier to understand.</p>
+            <Link href="/about" className="cml-editorial-link">Meet the engineer →</Link>
+          </aside>
+        </div>
+
+        <section className="cml-editorial-notes" aria-labelledby="field-notes">
+          <div className="cml-editorial-heading"><div><p className="cml-editorial-kicker">Between the essays</p><h2 id="field-notes">Notes from the field</h2></div><Link href="/blog?type=note">All quick reads →</Link></div>
+          {allNotes.length > 0 ? <div className="cml-note-list">{allNotes.slice(0, 3).map((note) => <NoteCard key={note.slug} note={note} headingLevel="h3" />)}</div> : <p className="cml-empty">New discoveries will be collected here.</p>}
+        </section>
+
+        <section className="cml-editorial-dispatch" aria-labelledby="next-dispatch">
+          <div><p className="cml-editorial-kicker">Keep the thread going</p><h2 id="next-dispatch">The next dispatch.</h2><p>New essays and field notes, in your feed reader.<br />No need to keep checking back.</p></div>
+          <div className="cml-editorial-dispatch-actions"><a href="/feed.xml" className="cml-editorial-button">Follow via RSS <span aria-hidden="true">→</span></a><LandingSubscribeForm /><span>Email requests open your mail app</span></div>
+        </section>
+      </section>
+      </main>
       <LandingFooter />
     </div>
   );

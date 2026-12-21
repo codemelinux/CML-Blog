@@ -1,3 +1,4 @@
+// Developer: Benedict O.
 import Link from "next/link";
 
 type SectionHeadingProps = {
@@ -9,28 +10,19 @@ type SectionHeadingProps = {
   viewAllLabel?: string;
 };
 
+// Renders a listing-page heading block: mono eyebrow, display title, muted description, optional new-count note and view-all link
 export function SectionHeading({ eyebrow, title, description, newCount, viewAllHref, viewAllLabel }: SectionHeadingProps) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "24px" }}>
+    <div className="cml-page-heading">
       <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h2 style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "28px", fontWeight: 800, color: "var(--text)", lineHeight: 1.2, letterSpacing: "-0.03em", marginTop: "10px" }}>
-          {title}
-        </h2>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "6px", flexWrap: "wrap" }}>
-          <p style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "14px", color: "var(--muted)", lineHeight: 1.75, maxWidth: "520px" }}>
-            {description}
-          </p>
+        <p className="cml-eyebrow">{eyebrow}</p>
+        <h1>{title}</h1>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <p className="max-w-xl text-sm leading-relaxed text-ref-muted">{description}</p>
+          {/* New-this-month count is quiet meta text with one small neon dot, not a glowing badge */}
           {newCount !== undefined && newCount > 0 && (
-            <span style={{
-              display: "inline-flex", alignItems: "center", gap: "5px",
-              fontFamily: "var(--mono)", fontSize: "9px", fontWeight: 700,
-              color: "var(--cyan)",
-              background: "color-mix(in srgb, var(--cyan) 8%, transparent)",
-              border: "1px solid color-mix(in srgb, var(--cyan) 20%, transparent)",
-              padding: "3px 8px", borderRadius: "4px", letterSpacing: "0.08em", whiteSpace: "nowrap"
-            }}>
-              <span style={{ width: "5px", height: "5px", borderRadius: "50%", background: "var(--cyan)", boxShadow: "0 0 6px var(--cyan)", display: "inline-block" }} />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-ref-border bg-ref-ice px-2.5 py-1 font-mono text-[11px] font-bold text-ref-black">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-ref-neon" aria-hidden="true" />
               {newCount} new this month
             </span>
           )}
@@ -39,13 +31,7 @@ export function SectionHeading({ eyebrow, title, description, newCount, viewAllH
       {viewAllHref && (
         <Link
           href={viewAllHref}
-          style={{
-            fontFamily: "var(--mono)", fontSize: "11px", fontWeight: 700,
-            color: "var(--purple)", letterSpacing: "0.06em", whiteSpace: "nowrap",
-            paddingBottom: "4px",
-            borderBottom: "1px solid color-mix(in srgb, var(--purple) 35%, transparent)",
-            textDecoration: "none", flexShrink: 0, marginLeft: "24px"
-          }}
+          className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap border-b-2 border-ref-neon pb-0.5 text-sm font-bold text-ref-black"
         >
           {viewAllLabel ?? "View all →"}
         </Link>

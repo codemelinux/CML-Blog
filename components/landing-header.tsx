@@ -1,58 +1,81 @@
 // Developer: Benedict O.
+"use client";
+
+import { useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CommandPalette } from "@/components/command-palette";
+import { PRIMARY_LINKS, TOPICS } from "@/lib/siteNavigation";
 import type { Note, Post } from "@/lib/types";
 
-// Landing nav links; Pillars points at the pillars section on the home page until a pillar index page exists
-const NAV_LINKS = [
-  { href: "/", label: "Showcase", active: true },
-  { href: "/blog", label: "Articles", active: false },
-  { href: "/notes", label: "Discoveries", active: false },
-  { href: "/#pillars", label: "Pillars", active: false },
-  { href: "/about", label: "About", active: false }
-] as const;
+// Returns whether the current route belongs to a navigation destination.
+function isLinkActive(pathname: string, href: string): boolean {
+  // Home must match exactly so nested pages do not mark it active.
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+}
 
-// Renders the landing header that sits inside the dark hero: prompt mark, quiet nav, search trigger, and one primary action
-export function LandingHeader({
-  posts,
-  notes
-}: {
+// Renders consistent desktop and mobile navigation with directly accessible topics.
+export function LandingHeader({ posts, notes }: {
   posts: Pick<Post, "slug" | "title" | "category">[];
   notes: Pick<Note, "slug" | "title">[];
 }) {
+  const pathname = usePathname() ?? "/";
+  const [mobilePath, setMobilePath] = useState<string | null>(null);
+  const topicMenu = useRef<HTMLDetailsElement>(null);
+  const mobileButton = useRef<HTMLButtonElement>(null);
+  const isMobileOpen = mobilePath === pathname;
+  const isTopicActive = TOPICS.some((topic) => topic.href === pathname) || pathname.startsWith("/tags");
+
+  // Closes both menus after navigation and returns no value.
+  function closeNavigation() {
+    setMobilePath(null);
+    if (topicMenu.current) topicMenu.current.open = false;
+  }
+
+  // Restores the relevant trigger after Escape so keyboard visitors retain their place.
+  function handleEscape(event: React.KeyboardEvent<HTMLElement>) {
+    if (event.key === "Escape") {
+      const topicWasOpen = topicMenu.current?.open;
+      closeNavigation();
+      if (topicWasOpen) topicMenu.current?.querySelector("summary")?.focus();
+      else mobileButton.current?.focus();
+    }
+  }
+
   return (
-    <header className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-4 px-6 py-6">
-      {/* Logo: the >_ prompt mark is the signature detail, kept in one solid neon disc */}
-      <Link href="/" className="flex items-center gap-2.5" aria-label="CodeMeLinux home">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ref-neon font-mono text-xs font-bold text-ref-black">&gt;_</span>
-        <span className="font-display text-lg font-bold tracking-tight">codeMeLinux</span>
-      </Link>
-
-      {/* Primary nav; Showcase is the current page, so it carries the neon underline */}
-      <nav aria-label="Primary" className="flex flex-wrap items-center gap-7 text-sm font-medium">
-        {NAV_LINKS.map((link) => (
-          <Link
-            key={link.label}
-            href={link.href}
-            aria-current={link.active ? "page" : undefined}
-            className={link.active ? "border-b-2 border-ref-neon pb-1 text-ref-neon" : "text-white/80 transition-colors hover:text-white"}
-          >
-            {link.label}
-          </Link>
-        ))}
-      </nav>
-
-      {/* Search trigger plus the single primary action; everything else stays quiet text */}
-      <div className="flex items-center gap-3">
-        <CommandPalette
-          variant="landing"
-          posts={posts}
-          notes={notes}
-        />
-        <Link href="/blog" className="rounded-full bg-ref-neon px-5 py-2.5 text-sm font-semibold text-ref-black transition-colors hover:bg-ref-neon-hover">
-          Explore Writing
+    <header className="cml-header" onKeyDown={handleEscape}>
+      <a className="cml-skip" href="#main-content">Skip to content</a>
+      <div className="cml-container cml-header-row">
+        <Link href="/" className="cml-brand" aria-label="CodeMeLinux home" onClick={closeNavigation}>
+          <span className="cml-brand-mark" aria-hidden="true">&gt;_</span><span>codeMeLinux</span>
         </Link>
+        {/* Desktop topics link straight to their archives. */}
+        <nav className="cml-desktop-nav" aria-label="Primary">
+          {PRIMARY_LINKS.map((link) => <Link key={link.href} href={link.href} aria-current={isLinkActive(pathname, link.href) ? "page" : undefined} onClick={closeNavigation}>{link.label}</Link>)}
+          <details className="cml-topic-menu" ref={topicMenu} onBlur={(event) => {
+            // Close on departure so the popover does not obscure content after keyboard navigation.
+            if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+          }}>
+            <summary className={isTopicActive ? "cml-nav-current" : undefined}>Topics <span aria-hidden="true">⌄</span></summary>
+            <div className="cml-topic-popover">
+              {TOPICS.map((topic) => <Link key={topic.href} href={topic.href} aria-current={pathname === topic.href ? "page" : undefined} onClick={closeNavigation}><strong>{topic.label}</strong><span>{topic.description}</span></Link>)}
+              <Link href="/tags" onClick={closeNavigation} aria-current={pathname === "/tags" ? "page" : undefined}>Browse all tags →</Link>
+            </div>
+          </details>
+          <Link href="/about" aria-current={isLinkActive(pathname, "/about") ? "page" : undefined} onClick={closeNavigation}>About</Link>
+        </nav>
+        <div className="cml-header-actions">
+          <CommandPalette posts={posts} notes={notes} />
+          <button ref={mobileButton} className="cml-menu-toggle" aria-expanded={isMobileOpen} aria-controls="cml-mobile-nav" onClick={() => setMobilePath(isMobileOpen ? null : pathname)}>{isMobileOpen ? "Close" : "Menu"}</button>
+        </div>
       </div>
+      {/* Mobile topics stay visible within one menu rather than a nested hover interaction. */}
+      <nav id="cml-mobile-nav" className="cml-mobile-nav cml-container" aria-label="Mobile primary" hidden={!isMobileOpen}>
+        {[...PRIMARY_LINKS, { href: "/about", label: "About" }].map((link) => <Link key={link.href} href={link.href} aria-current={isLinkActive(pathname, link.href) ? "page" : undefined} onClick={closeNavigation}>{link.label}</Link>)}
+        <p>Topics</p>
+        {TOPICS.map((topic) => <Link key={topic.href} href={topic.href} className="cml-mobile-topic-link" aria-current={pathname === topic.href ? "page" : undefined} onClick={closeNavigation}>{topic.label}</Link>)}
+        <Link href="/tags" className="cml-mobile-topic-link" onClick={closeNavigation}>Browse all tags</Link>
+      </nav>
     </header>
   );
 }

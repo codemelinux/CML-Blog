@@ -21,7 +21,7 @@ export function ShareButton({ label = "Share" }: { label?: string }) {
         await navigator.share({ title: document.title, url });
         return;
       } catch {
-        // User dismissed the sheet or it failed — fall through to copying the link
+        // User dismissed the sheet or it failed; fall through to copying the link
       }
     }
     try {
@@ -38,12 +38,9 @@ export function ShareButton({ label = "Share" }: { label?: string }) {
       type="button"
       onClick={handleShare}
       aria-label={label}
-      style={{
-        fontFamily: "var(--mono)", fontSize: "11px", color: copied ? "var(--cyan)" : "var(--sub)",
-        background: "none", border: "none", cursor: "pointer", padding: 0
-      }}
+      className={`cml-share-button font-mono text-xs transition-colors ${copied ? "font-bold text-ref-black" : "text-ref-muted hover:text-ref-black"}`}
     >
-      {copied ? "✓ Copied" : "⎋ Share"}
+      {copied ? "✓ Copied" : "Share"}
     </button>
   );
 }

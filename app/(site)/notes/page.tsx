@@ -1,28 +1,8 @@
-import type { Metadata } from "next";
-import { NoteCard } from "@/components/note-card";
-import { SectionHeading } from "@/components/section-heading";
-import { getLatestNotes } from "@/lib/content";
+// Developer: Benedict O.
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Discoveries",
-  description: "Short CodeMeLinux notes from debugging, AI engineering, and Linux systems work."
-};
-
-export default async function NotesPage() {
-  const notes = await getLatestNotes();
-
-  return (
-    <div style={{ marginBottom: "64px" }}>
-      <SectionHeading
-        eyebrow="Discoveries"
-        title="Short field notes from the terminal."
-        description="Smaller findings, command-level observations, and AI engineering notes that are worth keeping close."
-        viewAllHref="/blog"
-        viewAllLabel="Read full articles →"
-      />
-      <div className="notes-grid" style={{ display: "grid", gap: "14px", gridTemplateColumns: "repeat(3, 1fr)" }}>
-        {notes.map((note) => <NoteCard key={note.slug} note={note} />)}
-      </div>
-    </div>
-  );
+// The archive lives on /blog now: articles and quick reads share one page with a type filter,
+// so the old notes listing permanently redirects to the quick-reads view instead of splitting readers across two archives
+export default function NotesPage() {
+  permanentRedirect("/blog?type=note");
 }

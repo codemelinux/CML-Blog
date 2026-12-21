@@ -2,7 +2,7 @@
 
 CodeMeLinux / CML Blog is a personal engineering blog and portfolio built with **Next.js App Router**, **Sanity CMS**, **TypeScript**, and **Tailwind CSS**.
 
-The site focuses on code, intelligence, and systems: Linux-first debugging, practical AI engineering, developer tooling, production field notes, and portfolio work by Benedict Odumegwu Ugbaja.
+The site focuses on code, intelligence, and systems: Linux-first debugging, practical AI engineering, developer tooling, production field notes, and portfolio work by Benedict O. Ugbaja.
 
 ## Features
 

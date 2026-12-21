@@ -28,16 +28,16 @@ const portableTextComponents: PortableTextComponents = {
     image: ({ value }) => {
       if (!value?.url) return null;
       return (
-        <figure style={{ margin: "2rem 0" }}>
+        <figure className="my-8">
           <Image
             src={value.url}
             alt={value.alt || ""}
             width={1200}
             height={675}
-            style={{ width: "100%", height: "auto", borderRadius: "12px" }}
+            style={{ width: "100%", height: "auto", borderRadius: "16px" }}
           />
           {value.caption ? (
-            <figcaption style={{ fontFamily: "var(--mono)", fontSize: "11px", color: "var(--sub)", marginTop: "8px", textAlign: "center" }}>
+            <figcaption className="mt-2 text-center font-mono text-xs text-ref-muted">
               {value.caption}
             </figcaption>
           ) : null}

@@ -4,234 +4,113 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PRIMARY_LINKS, TOPICS } from "@/lib/siteNavigation";
 import type { Post, Note } from "@/lib/types";
 
-type Item =
-  | { kind: "post"; slug: string; title: string; category: string }
-  | { kind: "note"; slug: string; title: string }
-  | { kind: "nav"; href: string; label: string; sub: string };
-
-const NAV_ITEMS: Item[] = [
-  { kind: "nav", href: "/blog", label: "All Writing", sub: "Articles" },
-  { kind: "nav", href: "/notes", label: "Discoveries", sub: "Notes" },
-  { kind: "nav", href: "/about", label: "About", sub: "Site" }
+type SearchItem = { href: string; title: string; detail: string };
+const NAV_ITEMS: SearchItem[] = [
+  ...PRIMARY_LINKS.map((link) => ({ href: link.href, title: link.label, detail: "Page" })),
+  ...TOPICS.map((topic) => ({ href: topic.href, title: topic.label, detail: "Topic" })),
+  { href: "/tags", title: "All tags", detail: "Topics" },
+  { href: "/about", title: "About Benedict O. Ugbaja", detail: "Page" }
 ];
 
-function fuzzy(query: string, text: string) {
-  return text.toLowerCase().includes(query.toLowerCase());
-}
-
-// Renders the Cmd+K search trigger and overlay; the landing variant only restyles the trigger pill, the open palette stays shared
-export function CommandPalette({
-  posts,
-  notes,
-  variant = "default"
-}: {
+// Renders site search in a native modal with keyboard navigation and focus containment.
+export function CommandPalette({ posts, notes }: {
   posts: Pick<Post, "slug" | "title" | "category">[];
   notes: Pick<Note, "slug" | "title">[];
-  variant?: "default" | "landing";
 }) {
   const router = useRouter();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const allItems: Item[] = [
-    ...posts.map((p) => ({ kind: "post" as const, slug: p.slug, title: p.title, category: p.category })),
-    ...notes.map((n) => ({ kind: "note" as const, slug: n.slug, title: n.title })),
+  // The index includes page and topic names so search supports navigation as well as reading.
+  const items: SearchItem[] = [
+    ...posts.map((post) => ({ href: "/blog/" + post.slug, title: post.title, detail: "Article · " + post.category })),
+    ...notes.map((note) => ({ href: "/notes/" + note.slug, title: note.title, detail: "Quick read" })),
     ...NAV_ITEMS
   ];
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const results = items.filter((item) => terms.every((term) => (item.title + " " + item.detail).toLowerCase().includes(term)));
 
-  const filtered = query
-    ? allItems.filter((item) =>
-        item.kind === "nav"
-          ? fuzzy(query, item.label)
-          : fuzzy(query, item.title)
-      )
-    : allItems;
+  // Opens a fresh search session and returns no value.
+  function openSearch() {
+    setQuery("");
+    setSelected(0);
+    setOpen(true);
+  }
 
+  // Side effect: registers the global search shortcut once and removes it on unmount.
   useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        setOpen((v) => !v);
+    // Toggles search for either platform's shortcut and returns no value.
+    function handleShortcut(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setQuery("");
+        setSelected(0);
+        setOpen((current) => !current);
       }
-      if (e.key === "Escape") setOpen(false);
     }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
   }, []);
 
+  // Side effect: synchronizes the native modal and scroll lock whenever its open state changes.
   useEffect(() => {
-    if (open) {
-      setQuery("");
-      setSelected(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    const previousOverflow = document.body.style.overflow;
+    dialog.showModal();
+    inputRef.current?.focus();
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+    };
   }, [open]);
 
-  function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "ArrowDown") { e.preventDefault(); setSelected((s) => Math.min(s + 1, filtered.length - 1)); }
-    if (e.key === "ArrowUp")   { e.preventDefault(); setSelected((s) => Math.max(s - 1, 0)); }
-    if (e.key === "Enter" && filtered[selected]) {
-      e.preventDefault();
-      const href = getHref(filtered[selected]);
-      // Client-side navigation, so opening a result does not reload the whole app
-      router.push(href);
+  // Side effect: keeps keyboard-selected results visible as the selection or query changes.
+  useEffect(() => {
+    resultRef.current?.querySelector('[data-selected="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [selected, query]);
+
+  // Handles result navigation without disturbing native Tab and Escape behavior.
+  function handleKeys(event: React.KeyboardEvent<HTMLDialogElement>) {
+    // Limit arrow handling to the input so Tab-focused links retain normal Enter behavior.
+    if (event.target !== inputRef.current) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      setSelected((current) => Math.max(0, Math.min(current + direction, results.length - 1)));
+    }
+    if (event.key === "Enter" && results[selected]) {
+      event.preventDefault();
+      router.push(results[selected].href);
       setOpen(false);
     }
   }
 
-  function getHref(item: Item) {
-    if (item.kind === "post") return `/blog/${item.slug}`;
-    if (item.kind === "note") return `/notes/${item.slug}`;
-    return item.href;
-  }
-
-  if (!open && variant === "landing") return (
-    <button
-      onClick={() => setOpen(true)}
-      style={{
-        display: "flex", alignItems: "center", gap: "7px",
-        padding: "8px 14px", borderRadius: "9999px",
-        background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.15)",
-        cursor: "pointer", fontFamily: "var(--font-jetbrains), monospace",
-        fontSize: "12px", color: "rgba(255,255,255,0.9)"
-      }}
-    >
-      {/* Shortcut shown as a small keycap so it reads as a key, not decoration */}
-      <kbd style={{
-        background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.20)",
-        borderRadius: "4px", padding: "1px 5px", fontSize: "10px", fontFamily: "inherit"
-      }}>⌘K</kbd>
-      Search
-    </button>
-  );
-
-  if (!open) return (
-    <button
-      onClick={() => setOpen(true)}
-      style={{
-        display: "flex", alignItems: "center", gap: "7px",
-        padding: "6px 12px", borderRadius: "8px",
-        background: "var(--input-bg)", border: "1px solid var(--border)",
-        cursor: "pointer", boxShadow: "var(--gloss)",
-        fontFamily: "inherit", color: "var(--nav-text)"
-      }}
-    >
-      <span style={{ fontSize: "14px" }}>⌕</span>
-      <span style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "12px", fontWeight: 500 }}>Search</span>
-      <kbd style={{
-        fontFamily: "var(--mono)", fontSize: "9px", color: "var(--nav-text)",
-        background: "var(--bg2)", border: "1px solid var(--border)",
-        padding: "1px 5px", borderRadius: "3px"
-      }}>⌘K</kbd>
-    </button>
-  );
-
   return (
     <>
-      <div
-        onClick={() => setOpen(false)}
-        style={{
-          position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)",
-          zIndex: 200, backdropFilter: "blur(4px)",
-          display: "flex", alignItems: "flex-start", justifyContent: "center",
-          paddingTop: "120px"
-        }}
-      >
-        <div
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={onKeyDown}
-          role="dialog"
-          aria-modal={true}
-          aria-label="Search"
-          style={{
-            width: "min(560px, calc(100vw - 32px))",
-            borderRadius: "16px",
-            background: "var(--modal-bg)",
-            border: "1px solid var(--border)",
-            boxShadow: "0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px color-mix(in srgb, var(--purple) 20%, transparent)",
-            overflow: "hidden"
-          }}
-        >
-          {/* Search row */}
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "14px 16px", borderBottom: "1px solid var(--border)" }}>
-            <span style={{ fontSize: "16px", color: "var(--sub)" }}>⌕</span>
-            <input
-              ref={inputRef}
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setSelected(0); }}
-              placeholder="Search articles, notes…"
-              aria-label="Search articles and notes"
-              style={{
-                flex: 1, background: "transparent", border: "none", outline: "none",
-                fontFamily: "var(--font-sans, system-ui)", fontSize: "15px",
-                fontWeight: 500, color: "var(--text)"
-              }}
-            />
-            <button
-              onClick={() => setOpen(false)}
-              aria-label="Close search"
-              style={{
-                fontFamily: "var(--mono)", fontSize: "10px", color: "var(--sub)",
-                background: "var(--bg2)", border: "1px solid var(--border)",
-                padding: "2px 7px", borderRadius: "4px", cursor: "pointer"
-              }}
-            >ESC</button>
+      <button className="cml-search-trigger" onClick={openSearch} aria-haspopup="dialog">Search <kbd>Ctrl / ⌘ K</kbd></button>
+      <dialog ref={dialogRef} className="cml-search-dialog" aria-labelledby="cml-search-title" onCancel={() => setOpen(false)} onClose={() => setOpen(false)} onKeyDown={handleKeys} onClick={(event) => {
+        // Native dialog backdrops target the dialog; clicks within its panel must not dismiss it.
+        if (event.target === event.currentTarget) setOpen(false);
+      }}>
+        <div className="cml-search-panel">
+          <div className="cml-search-head"><h2 id="cml-search-title">Search CodeMeLinux</h2><button onClick={() => setOpen(false)} aria-label="Close search">Close</button></div>
+          <input ref={inputRef} type="search" value={query} aria-label="Search articles, notes, and topics" placeholder="Search articles, notes, and topics" onChange={(event) => { setQuery(event.target.value); setSelected(0); }} />
+          {/* Results are regular links so keyboard users can also Tab through them. */}
+          <div ref={resultRef} className="cml-search-results">
+            {results.length === 0 && <p className="cml-empty" role="status">No results. Try another subject or browse the topics.</p>}
+            {results.map((item, index) => <Link key={item.href} href={item.href} data-selected={selected === index} onMouseEnter={() => setSelected(index)} onClick={() => setOpen(false)}><span>{item.title}</span><small>{item.detail}</small></Link>)}
           </div>
-
-          {/* Results */}
-          <div style={{ maxHeight: "360px", overflowY: "auto", padding: "6px 6px 8px" }}>
-            {filtered.length === 0 && (
-              <p style={{ padding: "16px", color: "var(--sub)", fontFamily: "var(--mono)", fontSize: "12px", textAlign: "center" }}>
-                No results
-              </p>
-            )}
-            {filtered.map((item, i) => (
-              <Link
-                key={getHref(item)}
-                href={getHref(item)}
-                onClick={() => setOpen(false)}
-                style={{
-                  display: "flex", alignItems: "center", gap: "12px",
-                  padding: "10px 12px", borderRadius: "8px", margin: "2px 0",
-                  background: selected === i ? "color-mix(in srgb, var(--purple) 12%, transparent)" : "transparent",
-                  textDecoration: "none"
-                }}
-                onMouseEnter={() => setSelected(i)}
-              >
-                <span style={{ fontSize: "14px", width: "24px", textAlign: "center", flexShrink: 0 }}>
-                  {item.kind === "post" ? "📄" : item.kind === "note" ? "⚡" : "→"}
-                </span>
-                <span style={{ flex: 1, fontSize: "13px", fontWeight: 500, color: "var(--text)" }}>
-                  {item.kind === "nav" ? item.label : item.title}
-                </span>
-                <span style={{ fontFamily: "var(--mono)", fontSize: "10px", color: "var(--sub)" }}>
-                  {item.kind === "post" ? item.category : item.kind === "note" ? "Note" : item.sub}
-                </span>
-              </Link>
-            ))}
-          </div>
-
-          {/* Footer hints */}
-          <div style={{
-            display: "flex", gap: "14px", padding: "10px 16px",
-            borderTop: "1px solid var(--border)",
-            background: "color-mix(in srgb, var(--bg) 60%, transparent)"
-          }}>
-            {[["↑↓", "Navigate"], ["↵", "Open"], ["ESC", "Close"]].map(([k, v]) => (
-              <span key={k} style={{ display: "flex", alignItems: "center", gap: "5px", fontFamily: "var(--mono)", fontSize: "10px", color: "var(--sub)" }}>
-                <kbd style={{ background: "var(--bg2)", border: "1px solid var(--border)", padding: "1px 5px", borderRadius: "3px" }}>{k}</kbd>
-                {v}
-              </span>
-            ))}
-          </div>
+          <p className="cml-search-hint">↑ ↓ Select · Enter Open · Esc Close</p>
         </div>
-      </div>
-      {/* Keep button visible under overlay so layout doesn't shift */}
-      <button style={{ visibility: "hidden", padding: "6px 12px" }}>⌕ Search</button>
+      </dialog>
     </>
   );
 }

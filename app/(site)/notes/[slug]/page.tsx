@@ -5,12 +5,15 @@ import { notFound } from "next/navigation";
 import { RichText } from "@/components/rich-text";
 import { ShareButton } from "@/components/share-button";
 import { getLatestNotes, getNoteBySlug } from "@/lib/content";
+import { ReadingNext } from "@/components/ReadingNext";
 
+// Returns static params for every published note so note pages prerender at build time
 export async function generateStaticParams() {
   const notes = await getLatestNotes();
   return notes.map((note) => ({ slug: note.slug }));
 }
 
+// Returns note metadata, letting Sanity SEO overrides win over the title and excerpt when set
 export async function generateMetadata({
   params
 }: {
@@ -30,6 +33,7 @@ export async function generateMetadata({
   };
 }
 
+// Renders one discovery note at reading width: display headline, date and share row, tags, then the prose body
 export default async function NoteDetailPage({
   params
 }: {
@@ -45,23 +49,36 @@ export default async function NoteDetailPage({
   const date = new Date(note.publishedAt).toLocaleDateString("en-US", { dateStyle: "long" });
 
   return (
-    <article className="glass" style={{ borderRadius: "16px", padding: "40px 48px", maxWidth: "820px", margin: "0 auto 64px" }}>
-      <p className="eyebrow">Discovery log</p>
-      <h1 style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "clamp(1.9rem, 4vw, 2.9rem)", fontWeight: 900, letterSpacing: "-0.04em", lineHeight: 1.12, color: "var(--text)", marginTop: "16px", marginBottom: "16px" }}>
-        {note.title}
-      </h1>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap", marginBottom: "24px" }}>
-        <p style={{ fontFamily: "var(--mono)", fontSize: "12px", color: "var(--sub)" }}>
-          <time dateTime={note.publishedAt}>{date}</time>
-        </p>
-        <ShareButton label="Share note" />
-      </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "32px" }}>
-        {note.tags.map((tag) => (
-          <Link key={tag.slug} href={`/tags/${tag.slug}`} className="tag">{tag.label}</Link>
-        ))}
-      </div>
-      <RichText content={note.body} />
-    </article>
+    <div className="mx-auto w-full max-w-[760px] pt-10">
+      <Link href="/blog?type=note" className="cml-back-link">
+        ← All quick reads
+      </Link>
+
+      <article className="mt-6">
+        <p className="cml-eyebrow">Field note</p>
+        <h1 className="cml-reading-title">
+          {note.title}
+        </h1>
+
+        {/* Meta row closes with a hairline so the note body reads as its own block */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-ref-border pb-6">
+          <p className="font-mono text-xs text-ref-muted">
+            <time dateTime={note.publishedAt}>{date}</time>
+          </p>
+          <ShareButton label="Share note" />
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {note.tags.map((tag) => (
+            <Link key={tag.slug} href={`/tags/${tag.slug}`} className="tag">{tag.label}</Link>
+          ))}
+        </div>
+
+        <div className="mt-8">
+          <RichText content={note.body} />
+        </div>
+      </article>
+      <ReadingNext slug={note.slug} tags={note.tags} kind="note" />
+    </div>
   );
 }

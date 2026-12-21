@@ -1,85 +1,30 @@
+// Developer: Benedict O.
 import { PostCard } from "@/components/post-card";
 import { getPostsByCategory, type Pillar } from "@/lib/content";
+import { TopicNav } from "@/components/TopicNav";
+import { SectionHeading } from "@/components/section-heading";
 
 type CategoryPageProps = {
   pillar: Pillar;
-  accentColor: string;
   eyebrow: string;
-  heading: string;
+  heading: string; // Retained for existing topic route props.
   description: string;
 };
 
-export async function CategoryPage({
-  pillar,
-  accentColor,
-  eyebrow,
-  heading,
-  description,
-}: CategoryPageProps) {
+// Renders a pillar landing page: shared heading block over a two-column grid of that pillar's articles
+export async function CategoryPage({ pillar, eyebrow, description }: CategoryPageProps) {
   const posts = await getPostsByCategory(pillar);
 
   return (
-    <div style={{ marginBottom: "64px" }}>
-      <div
-        style={{
-          marginBottom: "48px",
-          paddingBottom: "40px",
-          borderBottom: "1px solid var(--border)",
-        }}
-      >
-        <p
-          style={{
-            fontFamily: "var(--mono)",
-            fontSize: "11px",
-            fontWeight: 700,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
-            color: accentColor,
-          }}
-        >
-          {eyebrow}
-        </p>
-        <h1
-          style={{
-            fontFamily: "var(--font-sans, system-ui)",
-            fontSize: "36px",
-            fontWeight: 800,
-            color: "var(--text)",
-            lineHeight: 1.15,
-            letterSpacing: "-0.03em",
-            marginTop: "10px",
-            marginBottom: "14px",
-          }}
-        >
-          {heading}
-        </h1>
-        <p
-          style={{
-            fontFamily: "var(--font-sans, system-ui)",
-            fontSize: "15px",
-            color: "var(--muted)",
-            lineHeight: 1.75,
-            maxWidth: "580px",
-          }}
-        >
-          {description}
-        </p>
-      </div>
+    <div className="pt-12">
+      {/* Heading block mirrors the landing page rhythm: mono eyebrow, display headline, hairline rule */}
+      <SectionHeading eyebrow="Articles by topic" title={eyebrow} description={description} />
+      <TopicNav active={pillar} />
 
       {posts.length === 0 ? (
-        <p
-          style={{
-            fontFamily: "var(--font-sans, system-ui)",
-            fontSize: "14px",
-            color: "var(--muted)",
-            textAlign: "center",
-            padding: "64px 0",
-          }}
-        >
-          No posts here yet — check back soon.
-        </p>
+        <p className="py-16 text-center text-sm text-ref-muted">No posts here yet. Check back soon.</p>
       ) : (
-        <div className="post-grid post-grid-2">
+        <div className="cml-archive-grid">
           {posts.map((post) => (
             <PostCard key={post.slug} post={post} />
           ))}

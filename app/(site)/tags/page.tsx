@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllTags, getLatestNotes, getLatestPosts } from "@/lib/content";
 import { SectionHeading } from "@/components/section-heading";
+import { TOPICS } from "@/lib/siteNavigation";
 
 export const metadata: Metadata = {
   title: "Tags",
-  description: "Browse CodeMeLinux articles and discoveries by topic."
+  description: "Browse CodeMeLinux articles and notes by subject."
 };
 
 // Lists every tag with how many articles and notes carry it, so the footer Tags link lands somewhere useful
@@ -29,29 +30,27 @@ export default async function TagsIndexPage() {
   const sortedTags = [...tags].sort((a, b) => a.label.localeCompare(b.label));
 
   return (
-    <div style={{ marginBottom: "64px" }}>
+    <div className="pt-12">
       <SectionHeading
         eyebrow="Topics"
-        title="Browse by tag."
-        description="Every thread worth following across the articles and the discovery notes."
+        title="All tags"
+        description="Looking for a specific subject? Tags connect articles and notes across the notebook."
       />
+      <nav className="cml-topic-nav" aria-label="Main topics">{TOPICS.map((topic) => <Link key={topic.href} href={topic.href}>{topic.label}</Link>)}</nav>
       {sortedTags.length === 0 ? (
-        <p style={{ fontSize: "14px", color: "var(--muted)", textAlign: "center", padding: "48px 0" }}>
-          No tags yet — check back soon.
-        </p>
+        <p className="py-16 text-center text-sm text-ref-muted">No tags yet. Check back soon.</p>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "14px" }} className="notes-grid">
+        <div className="cml-tags-grid">
           {sortedTags.map((tag) => {
             const count = counts.get(tag.slug) ?? { posts: 0, notes: 0 };
             return (
               <Link
                 key={tag.slug}
                 href={`/tags/${tag.slug}`}
-                className="glass fade-up visible"
-                style={{ borderRadius: "14px", padding: "20px", textDecoration: "none", display: "block" }}
+                className="cml-tag-link"
               >
-                <span className="tag tag-purple" style={{ marginBottom: "12px" }}>{tag.label}</span>
-                <p style={{ fontFamily: "var(--mono)", fontSize: "11px", color: "var(--sub)", marginTop: "12px" }}>
+                <span className="font-mono text-base font-bold text-ref-black">#{tag.label}</span>
+                <p className="mt-2 font-mono text-xs tabular-nums text-ref-muted">
                   {count.posts} {count.posts === 1 ? "article" : "articles"} · {count.notes} {count.notes === 1 ? "note" : "notes"}
                 </p>
               </Link>
