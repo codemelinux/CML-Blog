@@ -4,6 +4,7 @@ import { createClient, groq } from "next-sanity";
 import { toPlainText, type PortableTextBlock } from "@portabletext/react";
 import type { Note, Post, Tag } from "@/lib/types";
 import { isSanityConfigured } from "@/lib/sanity";
+import { EPISODE_ONE_POST } from "@/lib/episodeOnePost";
 
 const tags: Tag[] = [
   { slug: "linux", label: "Linux" },
@@ -14,6 +15,7 @@ const tags: Tag[] = [
 ];
 
 const seedPosts: Post[] = [
+  EPISODE_ONE_POST,
   {
     slug: "reading-linux-failures-from-the-terminal-up",
     title: "Reading Linux Failures From the Terminal Up",
@@ -292,6 +294,17 @@ function normalizeNote(note: SanityNote): Note | null {
   };
 }
 
+// Returns published posts with the episode available even when Sanity contains other articles.
+function includeEpisodeOne(posts: Post[]): Post[] {
+  // A CMS version of the same slug takes precedence so future editorial updates can live in Sanity.
+  const publishedPosts = posts.some((post) => post.slug === EPISODE_ONE_POST.slug)
+    ? posts
+    : [EPISODE_ONE_POST, ...posts];
+  // Keep archives, feeds, and category pages in publication order without mutating cached data.
+  return [...publishedPosts].sort((first, second) => Date.parse(second.publishedAt) - Date.parse(first.publishedAt));
+}
+
+// Returns cached CMS content with local fallbacks when the dataset is empty or unavailable.
 const getContentData = cache(async () => {
   if (!isSanityConfigured()) {
     return { posts: seedPosts, notes: seedNotes };
@@ -309,7 +322,7 @@ const getContentData = cache(async () => {
     const notes = sanityNotes.map(normalizeNote).filter((note): note is Note => Boolean(note));
 
     return {
-      posts: posts.length > 0 ? posts : seedPosts,
+      posts: includeEpisodeOne(posts.length > 0 ? posts : seedPosts),
       notes: notes.length > 0 ? notes : seedNotes
     };
   } catch (error) {
