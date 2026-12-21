@@ -38,7 +38,7 @@
 .cml-editorial-lead { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 56px; }
 .cml-editorial-lead > div { min-width: 0; }
 .cml-editorial-image-link { display: block; overflow: hidden; border-radius: 8px; background: #111615; }
-.cml-editorial-image { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.cml-editorial-image { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .cml-editorial-caption { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; font-family: var(--font-jetbrains), monospace; font-size: 11px; color: #55605e; }
 .cml-editorial-caption > span { color: #a6b0ad; }
 .cml-editorial-lead-copy h3 { margin-top: 16px; font-family: var(--font-jakarta), sans-serif; font-size: clamp(28px, 3vw, 36px); line-height: 1.25; font-weight: 600; letter-spacing: -0.8px; text-wrap: balance; }

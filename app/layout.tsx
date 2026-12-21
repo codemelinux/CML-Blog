@@ -29,18 +29,38 @@ const jetBrainsMono = JetBrains_Mono({
   display: "swap"
 });
 
-// Phone-first viewport: device width with cover so notched screens use safe-area insets in CSS
+// Phone-first viewport: device width with cover so notched screens use safe-area insets in CSS.
+// themeColor tints the browser chrome and the installed app's status bar to the icon tile colour.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  viewportFit: "cover"
+  viewportFit: "cover",
+  themeColor: "#020402"
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: { default: siteConfig.title, template: `%s | ${siteConfig.title}` },
   description: siteConfig.description,
-  icons: { icon: "/brand/codemelinux-mark.svg" },
+  applicationName: siteConfig.title,
+  // iOS ignores the manifest for home-screen launches, so standalone behaviour on iPhone
+  // comes from these tags: capable + translucent status bar over the safe-area-aware layout.
+  appleWebApp: {
+    capable: true,
+    title: siteConfig.title,
+    statusBarStyle: "black-translucent"
+  },
+  // Legacy capable tag for older iOS versions that predate manifest-based standalone launches
+  other: { "apple-mobile-web-app-capable": "yes" },
+  icons: {
+    icon: [
+      { url: "/brand/codemelinux-mark.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }
+    ],
+    shortcut: "/icons/icon-192.png",
+    // iOS home-screen icons must be PNG; the SVG mark alone renders as a page screenshot there
+    apple: "/icons/apple-touch-icon.png"
+  },
   openGraph: { title: siteConfig.title, description: siteConfig.description, type: "website" },
   twitter: { card: "summary_large_image", title: siteConfig.title, description: siteConfig.description }
 };

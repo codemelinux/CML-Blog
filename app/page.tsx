@@ -120,7 +120,7 @@ export default async function HomePage() {
                 </Link>
                 <div className="flex items-center gap-1 pt-1">
                   <span className="font-bold text-ref-neon">benedict@kl:~$</span>
-                  <span className="inline-block h-3.5 w-2 bg-ref-neon" aria-hidden="true" />
+                  <span className="cursor-blink inline-block h-3.5 w-2 bg-ref-neon" aria-hidden="true" />
                 </div>
               </div>
             </div>

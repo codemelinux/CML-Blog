@@ -372,7 +372,7 @@ a.cml-eyebrow:hover { color: #070a09; }
   transition: border-color 0.15s ease;
 }
 .cml-post-card:hover { border-color: rgba(7, 10, 9, 0.3); }
-.cml-post-image { display: block; width: 100%; height: 176px; object-fit: cover; }
+.cml-post-image { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
 .cml-post-body { display: flex; flex-direction: column; gap: 8px; padding: 20px; }
 .cml-post-body :is(h2, h3) {
   font-family: var(--font-jakarta), "Inter", sans-serif;
@@ -831,4 +831,51 @@ a.cml-eyebrow:hover { color: #070a09; }
   .cml-site :where(a, button) { transition: none; }
   /* Footer prompt cursor holds steady instead of blinking */
   .cml-footer .cml-brand::after { animation: none; }
+}
+
+/* ── MOBILE FOOTER, COMPACT: three terminal lines instead of stacked columns ──
+   The earlier band put Read and Topics in full-height parallel columns, which
+   made the footer roughly half a phone screen. Here every link group collapses
+   to one flowing mono row under its prompt label, cutting the band to about
+   half its height while keeping the dark sign-off character. */
+@media (max-width: 900px) {
+  .cml-footer-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-block: 28px 18px;
+  }
+  .cml-footer-grid > div:first-child { padding-bottom: 14px; }
+  .cml-footer-grid nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 4px;
+    padding-block: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .cml-footer-grid nav h2,
+  .cml-footer-grid nav:last-of-type h2 {
+    display: block;
+    margin: 0 10px 0 0;
+  }
+  /* Inline mono links replace the tall 38px rows and their arrows */
+  .cml-footer-grid nav:nth-of-type(-n + 2) a,
+  .cml-footer-grid nav:last-of-type a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 0;
+    padding: 5px 7px;
+    border-bottom: 0;
+    border-radius: 6px;
+    color: rgba(255, 255, 255, 0.88);
+    font-family: var(--font-jetbrains), Consolas, monospace;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .cml-footer-grid nav:nth-of-type(-n + 2) a::after { content: none; }
+  .cml-footer-grid nav:nth-of-type(-n + 2) a:hover,
+  .cml-footer-grid nav:last-of-type a:hover { background: rgba(255, 255, 255, 0.08); }
+  .cml-footer-grid nav:last-of-type { display: flex; }
+  .cml-footer-meta { border-top: 0; padding-top: 10px; margin-top: 12px; }
 }
