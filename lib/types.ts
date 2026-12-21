@@ -1,3 +1,4 @@
+// Developer: Benedict O.
 import type { PortableTextBlock } from "@portabletext/react";
 
 export type Tag = {
@@ -18,6 +19,8 @@ export type Post = {
   coverImage?: string;
   tags: Tag[];
   content: RichTextContent;
+  seoTitle?: string;        // optional override for the browser tab / search title
+  seoDescription?: string;  // optional override for the meta description
 };
 
 export type Note = {
@@ -27,4 +30,6 @@ export type Note = {
   publishedAt: string;
   tags: Tag[];
   body: RichTextContent;
+  seoTitle?: string;        // optional override for the browser tab / search title
+  seoDescription?: string;  // optional override for the meta description
 };

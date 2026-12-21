@@ -1,3 +1,4 @@
+// Developer: Benedict O.
 import type { MetadataRoute } from "next";
 import { getAllTags, getLatestNotes, getLatestPosts } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
@@ -9,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getAllTags()
   ]);
 
-  const staticRoutes = ["", "/blog", "/notes", "/about"].map((route) => ({
+  const staticRoutes = ["", "/blog", "/notes", "/tags", "/linux", "/ai-intelli", "/code", "/about"].map((route) => ({
     url: `${siteConfig.url}${route}`,
     lastModified: new Date()
   }));

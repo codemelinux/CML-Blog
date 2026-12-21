@@ -1,7 +1,9 @@
+// Developer: Benedict O.
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { Post, Note } from "@/lib/types";
 
 type Item =
@@ -19,13 +21,17 @@ function fuzzy(query: string, text: string) {
   return text.toLowerCase().includes(query.toLowerCase());
 }
 
+// Renders the Cmd+K search trigger and overlay; the landing variant only restyles the trigger pill, the open palette stays shared
 export function CommandPalette({
   posts,
-  notes
+  notes,
+  variant = "default"
 }: {
   posts: Pick<Post, "slug" | "title" | "category">[];
   notes: Pick<Note, "slug" | "title">[];
+  variant?: "default" | "landing";
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
@@ -71,7 +77,8 @@ export function CommandPalette({
     if (e.key === "Enter" && filtered[selected]) {
       e.preventDefault();
       const href = getHref(filtered[selected]);
-      window.location.href = href;
+      // Client-side navigation, so opening a result does not reload the whole app
+      router.push(href);
       setOpen(false);
     }
   }
@@ -81,6 +88,26 @@ export function CommandPalette({
     if (item.kind === "note") return `/notes/${item.slug}`;
     return item.href;
   }
+
+  if (!open && variant === "landing") return (
+    <button
+      onClick={() => setOpen(true)}
+      style={{
+        display: "flex", alignItems: "center", gap: "7px",
+        padding: "8px 14px", borderRadius: "9999px",
+        background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.15)",
+        cursor: "pointer", fontFamily: "var(--font-jetbrains), monospace",
+        fontSize: "12px", color: "rgba(255,255,255,0.9)"
+      }}
+    >
+      {/* Shortcut shown as a small keycap so it reads as a key, not decoration */}
+      <kbd style={{
+        background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.20)",
+        borderRadius: "4px", padding: "1px 5px", fontSize: "10px", fontFamily: "inherit"
+      }}>⌘K</kbd>
+      Search
+    </button>
+  );
 
   if (!open) return (
     <button

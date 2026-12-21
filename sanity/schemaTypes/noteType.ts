@@ -1,3 +1,4 @@
+// Developer: Benedict O.
 import { defineArrayMember, defineField, defineType } from "sanity";
 
 export const noteType = defineType({
@@ -39,7 +40,41 @@ export const noteType = defineType({
       name: "body",
       title: "Body",
       type: "array",
-      of: [defineArrayMember({ type: "block" })]
+      of: [
+        defineArrayMember({ type: "block" }),
+        defineArrayMember({
+          type: "image",
+          options: { hotspot: true },
+          fields: [defineField({ name: "caption", title: "Caption", type: "string" })]
+        }),
+        // Plain code/language pair, rendered as a pre block — avoids the @sanity/code-input dependency
+        defineArrayMember({
+          type: "object",
+          name: "codeBlock",
+          title: "Code block",
+          fields: [
+            defineField({ name: "language", title: "Language", type: "string" }),
+            defineField({
+              name: "code",
+              title: "Code",
+              type: "text",
+              rows: 8,
+              validation: (rule) => rule.required()
+            })
+          ]
+        })
+      ]
+    }),
+    defineField({
+      name: "seoTitle",
+      title: "SEO Title",
+      type: "string"
+    }),
+    defineField({
+      name: "seoDescription",
+      title: "SEO Description",
+      type: "text",
+      rows: 3
     })
   ]
 });

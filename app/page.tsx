@@ -1,297 +1,332 @@
+// Developer: Benedict O.
+import type { Metadata } from "next";
 import Link from "next/link";
-import { PostCard } from "@/components/post-card";
-import { NoteCard } from "@/components/note-card";
-import { SectionHeading } from "@/components/section-heading";
-import { NewsletterForm } from "@/components/newsletter-form";
-import { getFeaturedPost, getLatestNotes, getLatestPosts, getCategoryStats } from "@/lib/content";
+import { LandingHeader } from "@/components/landing-header";
+import { LandingFooter } from "@/components/landing-footer";
+import { LandingSubscribeForm } from "@/components/landing-subscribe-form";
+import { getCategoryPillar, getFeaturedPost, getLatestNotes, getLatestPosts } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
 
-const SOCIAL_ICONS: Record<string, string> = {
-  GitHub: "https://api.iconify.design/simple-icons:github.svg?color=%23F0F0F0",
-  "X / Twitter": "https://api.iconify.design/simple-icons:x.svg?color=%23F0F0F0",
-  LinkedIn: "https://api.iconify.design/simple-icons:linkedin.svg?color=%230A66C2",
+export const metadata: Metadata = {
+  title: { absolute: "CodeMeLinux — Engineering Showcase" },
+  description: siteConfig.description
 };
 
-const PILLAR_CONFIG = [
-  { key: "code"         as const, label: "Code",         watermark: ">_", desc: "Readable implementations, tooling, and developer workflows." },
-  { key: "intelligence" as const, label: "Intelligence", watermark: "∿",  desc: "AI engineering notes without losing systems discipline."     },
-  { key: "systems"      as const, label: "Systems",      watermark: "#",  desc: "Linux, debugging, observability, and production behavior."   }
+// Cover shown when a post has no artwork yet, so showcase cards never render an empty image area
+const FALLBACK_COVER =
+  "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=80";
+
+// Pillar cards in reading order; Linux Systems is featured (black card) to mirror the design hierarchy
+const PILLAR_CARDS = [
+  {
+    label: "Code Implementations",
+    description: "Single-binary Rust and Python CLI tools that make team debugging repeatable.",
+    href: "/code",
+    glyph: ">_",
+    featured: false
+  },
+  {
+    label: "Linux Systems",
+    description: "Kernel OOM kills, cgroup v2 throttling, and reading production failures from the terminal up.",
+    href: "/linux",
+    glyph: "#",
+    featured: true
+  },
+  {
+    label: "AI Intelligence",
+    description: "Retrieval pipelines, semantic caches, and deterministic eval harnesses for production LLMs.",
+    href: "/ai-intelli",
+    glyph: "∿",
+    featured: false
+  },
+  {
+    label: "Field Discoveries",
+    description: "Concise, text-first notes captured straight from live debugging and model serving runs.",
+    href: "/notes",
+    glyph: "bolt",
+    featured: false
+  }
 ] as const;
 
-const PILLAR_COLORS = {
-  code:         { color: "var(--cyan)",    borderGrad: "linear-gradient(90deg, var(--cyan), color-mix(in srgb, var(--cyan) 15%, transparent))" },
-  intelligence: { color: "var(--purple)",  borderGrad: "linear-gradient(90deg, var(--purple), color-mix(in srgb, var(--purple) 15%, transparent))" },
-  systems:      { color: "var(--magenta)", borderGrad: "linear-gradient(90deg, var(--magenta), color-mix(in srgb, var(--magenta) 15%, transparent))" }
-} as const;
+// Returns a short showcase date such as "Dec 12" for the featured article card
+function formatShowcaseDate(isoDate: string): string {
+  return new Date(isoDate).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
 
+// Returns the compact reading-time badge such as "8 min" from a full readingTime string
+function formatReadBadge(readingTime: string | undefined): string {
+  if (!readingTime) return "5 min";
+  return readingTime.replace(/\s+read$/, "");
+}
+
+// Returns the pillar label (Systems, Code, or Intelligence) for an article category string
+function pillarLabelFor(category: string): string {
+  const pillar = getCategoryPillar(category);
+  return pillar.charAt(0).toUpperCase() + pillar.slice(1);
+}
+
+// Renders the home landing page: dark hero with terminal card, stack strip, pillars, two showcases, subscribe banner, and footer
 export default async function HomePage() {
-  const [featured, latestPosts, latestNotes, allPosts, allNotes, stats] = await Promise.all([
+  const [featured, allPosts, allNotes] = await Promise.all([
     getFeaturedPost(),
-    getLatestPosts(3),
-    getLatestNotes(3),
     getLatestPosts(),
-    getLatestNotes(),
-    getCategoryStats()
+    getLatestNotes()
   ]);
 
+  // Second showcase uses the next article's cover when one exists, so both cards show real post artwork
+  const secondCover = allPosts[1]?.coverImage ?? FALLBACK_COVER;
+
   return (
-    <div>
+    <div className="min-h-screen bg-ref-white font-body text-ref-black antialiased">
 
-      {/* ── HERO ── */}
-      <section
-        className="glass fade-up visible visible-static"
-        style={{
-          borderRadius: "20px", padding: "52px 56px", marginBottom: "32px",
-          position: "relative", overflow: "hidden",
-          backgroundImage: "url('https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1920&q=80')",
-          backgroundSize: "cover", backgroundPosition: "center"
-        }}
-      >
-        {/* Dark overlay so text stays readable */}
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, rgba(13,15,13,0.88) 0%, rgba(13,15,13,0.70) 100%)", zIndex: 0 }} />
-        {/* Rainbow shimmer bottom edge */}
-        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "1.5px", background: "linear-gradient(90deg, transparent, var(--cyan) 25%, var(--purple) 55%, var(--magenta) 80%, transparent)", opacity: 0.6, zIndex: 1 }} />
-        {/* Ambient top-left glow */}
-        <div style={{ position: "absolute", top: 0, left: 0, width: "55%", height: "55%", background: "radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--cyan) 6%, transparent), transparent 70%)", pointerEvents: "none", zIndex: 1 }} />
+      {/* 1. Dark hero: headline and actions on the left, terminal card centre, author and counts on the right */}
+      <section className="landing-hero-glow text-ref-white">
+        <LandingHeader
+          posts={allPosts.map((p) => ({ slug: p.slug, title: p.title, category: p.category }))}
+          notes={allNotes.map((n) => ({ slug: n.slug, title: n.title }))}
+        />
 
-        <div data-theme="dark" style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", position: "relative", zIndex: 2 }}>
-          <div style={{ width: "420px", flexShrink: 0, display: "flex", flexDirection: "column", gap: "24px" }}>
-
-            {/* Terminal panel — reduced size */}
-            <div style={{ borderRadius: "12px", overflow: "hidden", background: "color-mix(in srgb, var(--bg) 80%, transparent)", border: "1px solid var(--border)", boxShadow: "var(--gloss), var(--shadow-lg)", backdropFilter: "blur(12px)" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "6px", padding: "8px 12px", background: "var(--bg2)", borderBottom: "1px solid var(--border)" }}>
-                {[["#ff5f57","r"],["#febc2e","y"],["#28c840","g"]].map(([bg, k]) => (
-                  <span key={k} style={{ width: "9px", height: "9px", borderRadius: "50%", background: bg, display: "inline-block" }} />
-                ))}
-                <span style={{ fontFamily: "var(--mono)", fontSize: "9px", color: "var(--sub)", marginLeft: "auto" }}>codemelinux — focus.sh</span>
-              </div>
-              <div style={{ padding: "14px 16px 16px", fontFamily: "var(--mono)", fontSize: "10.5px", lineHeight: 1.8 }}>
-                <span style={{ color: "var(--cyan)" }}>codemelinux@kernel:~$ </span>
-                <span style={{ color: "var(--text2)" }}>./publish --focus</span><br />
-                <span style={{ color: "var(--sub)" }}># what this blog ships:</span><br /><br />
-                {[
-                  <><span key="k1" style={{ color: "var(--purple)" }}>inputs</span>:</>,
-                  "  — Linux debugging traces",
-                  <span key="ai">{"  — "}<span style={{ color: "var(--magenta)" }}>AI engineering</span>{" experiments"}</span>,
-                  "  — production lessons",
-                  "  — code-first explanations",
-                ].map((line, i) => <span key={i} style={{ color: "var(--muted)", paddingLeft: "12px", display: "block" }}>{line}</span>)}
-                <br />
-                {[
-                  <><span key="k2" style={{ color: "var(--purple)" }}>outputs</span>:</>,
-                  "  — essays with working examples",
-                  <span key="disc">{"  — "}<span style={{ color: "var(--cyan)" }}>short discoveries</span></span>,
-                  "  — systems notes worth revisiting",
-                ].map((line, i) => <span key={i} style={{ color: "var(--muted)", paddingLeft: "12px", display: "block" }}>{line}</span>)}
-                <br />
-                <span style={{ color: "var(--cyan)" }}>▸ </span>
-                <span className="cursor-blink" style={{ display: "inline-block", width: "7px", height: "12px", background: "var(--cyan)", opacity: 0.8, verticalAlign: "middle" }} />
-              </div>
-            </div>
-
-            {/* Headline + description below terminal */}
-            <div>
-              <h1 style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "32px", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", color: "var(--text)", marginBottom: "12px" }}>
-                tracks the work between<br />
-                <span className="grad-text-anim">terminal output</span><br />
-                and engineering judgment.
-              </h1>
-              <p style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "13px", color: "var(--muted)", lineHeight: 1.75, margin: 0 }}>
-                {siteConfig.tagline}. A tech blog for Linux-first debugging,
-                practical AI systems, code walkthroughs, and the operational notes
-                that make software less mysterious.
-              </p>
-            </div>
-
-          </div>
-
-          {/* CTAs pinned to bottom-right */}
-          <div style={{ display: "flex", flexDirection: "row", gap: "10px", alignItems: "center" }}>
-            <Link href="/notes" style={{ fontFamily: "var(--mono)", fontSize: "11px", fontWeight: 700, color: "var(--purple)", letterSpacing: "0.06em", textDecoration: "none" }}>
-              Read discoveries →
-            </Link>
-            <div style={{ padding: "1.5px", borderRadius: "10px", background: "var(--grad)", boxShadow: "0 0 24px color-mix(in srgb, var(--purple) 32%, transparent)", display: "inline-block" }}>
-              <Link href="/blog" style={{ display: "block", padding: "10px 22px", borderRadius: "8px", background: "var(--bg)", fontFamily: "var(--mono)", fontSize: "11px", fontWeight: 700, color: "var(--text)", letterSpacing: "0.06em", textDecoration: "none" }}>
-                Explore writing →
+        <div className="mx-auto grid max-w-[1160px] grid-cols-1 items-center gap-10 px-6 pb-20 pt-8 lg:grid-cols-12">
+          {/* Left: headline, one-line pitch, one primary and one secondary action */}
+          <div className="flex flex-col gap-5 lg:col-span-4">
+            <h1 className="text-balance font-display text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl">
+              Engineering judgment from the terminal up
+            </h1>
+            <p className="max-w-sm text-sm leading-relaxed text-white/75">
+              From systems debugging to AI engineering — Linux postmortems, production retrieval pipelines, and repeatable CLI tools.
+            </p>
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <Link href="/blog" className="rounded-full bg-ref-neon px-6 py-3 text-sm font-semibold text-ref-black transition-colors hover:bg-ref-neon-hover">
+                Read Latest
+              </Link>
+              <Link href="/about" className="text-sm font-medium text-white/85 transition-colors hover:text-ref-neon">
+                About Benedict →
               </Link>
             </div>
           </div>
 
+          {/* Centre: floating terminal card, the one bright moment in the hero */}
+          <div className="flex justify-center lg:col-span-5">
+            <div className="w-full max-w-[400px] overflow-hidden rounded-2xl border border-white/15 bg-ref-ink shadow-2xl">
+              <div className="flex items-center justify-between border-b border-white/10 bg-black/40 px-4 py-3">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/30" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/30" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-ref-neon" />
+                </div>
+                <span className="font-mono text-xs text-white/60">codemelinux - focus.sh</span>
+              </div>
+              <div className="flex flex-col gap-2 p-5 font-mono text-xs leading-relaxed">
+                <div><span className="font-bold text-ref-neon">benedict@kl:~$</span> ./publish --focus</div>
+                <div className="text-white/70">inputs&nbsp;&nbsp;→ dmesg, /proc/pressure, eval-runs</div>
+                <div className="text-white/70">pillars → <span className="text-ref-neon">Code</span> · Intelligence · Systems</div>
+                <div className="text-white/70">host&nbsp;&nbsp;&nbsp;&nbsp;→ Kuala Lumpur · Forward-Deployed AI</div>
+                {/* Latest article row: reading time comes from the featured post so the card never goes stale */}
+                <div className="mt-2 flex items-center justify-between rounded-xl border border-white/10 bg-black/50 p-3">
+                  <span className="text-white/80">Latest · {featured?.readingTime ?? "5 min read"}</span>
+                  <span className="rounded-full bg-ref-neon px-2.5 py-1 font-mono text-xs font-bold text-ref-black">Live</span>
+                </div>
+                <div className="flex items-center gap-1 pt-1">
+                  <span className="font-bold text-ref-neon">benedict@kl:~$</span>
+                  <span className="cursor-blink inline-block h-3.5 w-2 bg-ref-neon" aria-hidden="true" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: author line and real content counts */}
+          <div className="flex flex-col gap-6 lg:col-span-3">
+            <p className="text-sm leading-relaxed text-white/75">
+              Published by <strong className="text-white">Benedict Odumegwu Ugbaja</strong>, Forward-Deployed AI Engineer in Kuala Lumpur.
+            </p>
+            <div className="flex items-center gap-3">
+              <img
+                src="/brand/codemelinux-mark.svg"
+                alt="Benedict Odumegwu Ugbaja"
+                className="h-10 w-10 rounded-full border-2 border-ref-neon bg-white object-contain p-1"
+              />
+              <div className="text-xs">
+                <div className="font-semibold text-white">7+ Years Experience</div>
+                <div className="text-white/65">Linux &amp; Production AI</div>
+              </div>
+            </div>
+            {/* Counts are wired to the published posts and notes, so they grow with the archive instead of being fixed claims */}
+            <div className="flex flex-col gap-4 border-t border-white/10 pt-2 tabular-nums">
+              <div>
+                <div className="font-display text-3xl font-extrabold text-ref-neon">{allPosts.length}+</div>
+                <div className="text-xs text-white/70">Deep-dive engineering articles</div>
+              </div>
+              <div>
+                <div className="font-display text-3xl font-extrabold text-ref-neon">{allNotes.length}+</div>
+                <div className="text-xs text-white/70">Short field discoveries</div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ── AUTHOR STRIP ── */}
-      <section
-        className="glass fade-up"
-        style={{ borderRadius: "14px", padding: "18px 24px", marginBottom: "40px", display: "flex", alignItems: "center", gap: "20px" }}
-      >
-        {/* Avatar */}
-        <div style={{ width: "52px", height: "52px", borderRadius: "50%", padding: "2px", background: "var(--grad)", boxShadow: "0 0 20px color-mix(in srgb, var(--purple) 30%, transparent)", flexShrink: 0 }}>
-          <div style={{ width: "100%", height: "100%", borderRadius: "50%", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-            <img src="/brand/codemelinux-mark.svg" alt="CodeMeLinux" style={{ width: "34px", height: "34px", objectFit: "contain" }} />
+      {/* 2. Stack strip: the production topics the writing concentrates on */}
+      <section className="border-b border-ref-border bg-ref-white px-6 py-10">
+        <div className="mx-auto flex max-w-[1160px] flex-col items-center gap-5 text-center">
+          <p className="text-xs font-medium text-ref-muted">Focused on production-grade systems engineering, observability, and applied LLM infrastructure</p>
+          <div className="flex flex-wrap items-center justify-center gap-8 font-display text-lg font-bold text-ref-black sm:gap-12">
+            <span>Linux Kernel</span>
+            <span className="font-mono text-base">eBPF / PSI</span>
+            <span>vLLM Serving</span>
+            <span className="font-mono text-base">Rust CLI</span>
+            <span>RAG Evals</span>
+            <span>systemd</span>
           </div>
         </div>
+      </section>
 
-        <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "15px", fontWeight: 700, color: "var(--text)", letterSpacing: "-0.01em" }}>
-            Ben · Software Engineer
+      {/* 3. Pillars split: framing copy on the left, discipline cards on the right */}
+      <section id="pillars" className="bg-ref-ice px-6 py-20">
+        <div className="mx-auto grid max-w-[1160px] grid-cols-1 items-center gap-12 lg:grid-cols-12">
+          <div className="flex flex-col items-start gap-5 lg:col-span-5">
+            <span className="inline-block h-1 w-8 bg-ref-black" aria-hidden="true" />
+            <h2 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-ref-black">
+              Three pillars.<br />One terminal workflow
+            </h2>
+            <p className="max-w-md text-sm leading-relaxed text-ref-muted">
+              Every essay and field note belongs to one of three core disciplines—Code, Intelligence, or Systems—keeping implementation details tied to real production behaviour.
+            </p>
+            <Link href="/blog" className="rounded-full bg-ref-black px-6 py-3 text-sm font-semibold text-ref-white transition-colors hover:bg-ref-ink">
+              Browse Pillars
+            </Link>
           </div>
-          <div style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "13px", color: "var(--muted)", marginTop: "3px", lineHeight: 1.5 }}>
-            Writing about Linux internals, AI systems, and the engineering decisions that make software reliable in production.
-          </div>
-          <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
-            {[
-              { label: "GitHub", href: siteConfig.socials.github },
-              { label: "X / Twitter", href: siteConfig.socials.x },
-              { label: "LinkedIn", href: siteConfig.socials.linkedin }
-            ].map((s) => (
-              <a key={s.label} href={s.href} aria-label={s.label} style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontFamily: "var(--mono)", fontSize: "10px", fontWeight: 700, color: "var(--sub)", padding: "3px 8px", borderRadius: "5px", border: "1px solid var(--border)", background: "var(--bg2)", letterSpacing: "0.06em", textDecoration: "none" }}>
-                <img src={SOCIAL_ICONS[s.label]} alt="" aria-hidden="true" style={{ width: "12px", height: "12px", objectFit: "contain" }} />
-                {s.label}
-              </a>
+
+          {/* Card grid: one featured black card, the rest quiet white; icon chips stay neutral hairlines with no tinted tile */}
+          <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:col-span-7">
+            {PILLAR_CARDS.map((card) => (
+              <Link
+                key={card.label}
+                href={card.href}
+                className={card.featured
+                  ? "flex flex-col gap-3 rounded-2xl bg-ref-black p-6 text-ref-white shadow-lg transition-colors hover:bg-ref-ink"
+                  : "flex flex-col gap-3 rounded-2xl border border-ref-border bg-ref-white p-6 shadow-sm transition-colors hover:border-ref-black/30"}
+              >
+                {/* Glyph chip: same 40px box and type size on every card, colour only from the text role */}
+                <span
+                  aria-hidden="true"
+                  className={card.featured
+                    ? "flex h-10 w-10 items-center justify-center rounded-full border border-white/25 font-mono text-sm font-bold text-ref-neon"
+                    : "flex h-10 w-10 items-center justify-center rounded-full border border-ref-border bg-ref-white font-mono text-sm font-bold text-ref-black"}
+                >
+                  {card.glyph === "bolt" ? (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                    </svg>
+                  ) : (
+                    card.glyph
+                  )}
+                </span>
+                <h3 className="font-display text-lg font-bold">{card.label}</h3>
+                <p className={card.featured ? "text-xs leading-relaxed text-white/75" : "text-xs leading-relaxed text-ref-muted"}>
+                  {card.description}
+                </p>
+              </Link>
             ))}
           </div>
         </div>
-
-        {/* Stats */}
-        <div style={{ display: "flex", gap: "20px", paddingLeft: "20px", borderLeft: "1px solid var(--border)" }}>
-          {[
-            { num: allPosts.length, label: "Articles" },
-            { num: allNotes.length, label: "Notes" },
-            { num: 3, label: "Yrs" }
-          ].map(({ num, label }) => (
-            <div key={label} style={{ textAlign: "center" }}>
-              <div style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "22px", fontWeight: 800, letterSpacing: "-0.03em", color: "var(--text)" }}>{num}</div>
-              <div style={{ fontFamily: "var(--mono)", fontSize: "9px", color: "var(--sub)", letterSpacing: "0.1em", textTransform: "uppercase", marginTop: "2px" }}>{label}</div>
-            </div>
-          ))}
-        </div>
       </section>
 
-      {/* ── PILLAR CARDS ── */}
-      <section style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px", marginBottom: "64px" }}>
-        {PILLAR_CONFIG.map(({ key, label, watermark, desc }) => {
-          const { color, borderGrad } = PILLAR_COLORS[key];
-          const stat = stats[key];
-          return (
-            <article
-              key={key}
-              className="glass fade-up"
-              style={{ borderRadius: "14px", padding: "20px 20px 16px", position: "relative", overflow: "hidden", display: "flex", flexDirection: "column" }}
-            >
-              {/* Coloured top border */}
-              <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "2px", background: borderGrad, borderRadius: "14px 14px 0 0" }} />
-              {/* Ambient corner glow */}
-              <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: `radial-gradient(circle at 20% 0%, color-mix(in srgb, ${color} 5%, transparent), transparent 60%)`, pointerEvents: "none", borderRadius: "14px" }} />
-              {/* Watermark */}
-              <span style={{ position: "absolute", bottom: "-8px", right: "14px", fontFamily: "var(--mono)", fontSize: "72px", fontWeight: 900, lineHeight: 1, opacity: 0.07, color, pointerEvents: "none" }}>{watermark}</span>
+      {/* 4. Alternating showcases: featured article first, production tooling second */}
+      <section className="bg-ref-white px-6 py-20">
+        <div className="mx-auto flex max-w-[1160px] flex-col gap-24">
 
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "10px", position: "relative" }}>
-                <span style={{ fontFamily: "var(--mono)", fontSize: "10px", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color }}>{label}</span>
-                <span style={{ fontFamily: "var(--mono)", fontSize: "9px", fontWeight: 700, padding: "2px 7px", borderRadius: "4px", color, background: `color-mix(in srgb, ${color} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 20%, transparent)` }}>
-                  {stat.count} articles
-                </span>
-              </div>
-
-              <p style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "13px", color: "var(--muted)", lineHeight: 1.65, position: "relative", flex: 1, marginBottom: "16px" }}>{desc}</p>
-
-              {stat.latest && (
-                <div style={{ position: "relative", borderTop: "1px solid var(--border)", paddingTop: "12px" }}>
-                  <div style={{ fontFamily: "var(--mono)", fontSize: "9px", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--sub)", marginBottom: "5px" }}>Latest</div>
-                  <div style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "12px", fontWeight: 600, color: "var(--text2)", lineHeight: 1.4, marginBottom: "8px" }}>{stat.latest.title}</div>
-                  <Link href={`/blog/${stat.latest.slug}`} style={{ fontFamily: "var(--mono)", fontSize: "10px", fontWeight: 700, color, letterSpacing: "0.06em", textDecoration: "none" }}>
-                    Browse {label} →
-                  </Link>
+          {/* Showcase A: featured post from Sanity (seed fallback), linked to the article page */}
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <div className="relative flex justify-center lg:col-span-6">
+              <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ref-mint" aria-hidden="true" />
+              <Link
+                href={`/blog/${featured?.slug ?? "reading-linux-failures-from-the-terminal-up"}`}
+                className="relative z-10 block w-full max-w-[440px] overflow-hidden rounded-2xl bg-ref-black text-ref-white shadow-xl"
+              >
+                <img
+                  src={featured?.coverImage ?? FALLBACK_COVER}
+                  alt={featured?.title ?? "Reading Linux Failures From the Terminal Up"}
+                  className="h-44 w-full object-cover"
+                />
+                <div className="flex items-center justify-between p-5">
+                  <div>
+                    <span className="font-mono text-xs text-ref-neon">
+                      {pillarLabelFor(featured?.category ?? "Systems")} · {formatShowcaseDate(featured?.publishedAt ?? "2026-04-22")}
+                    </span>
+                    <div className="mt-0.5 font-display text-base font-bold">{featured?.title ?? "Reading Linux Failures From the Terminal Up"}</div>
+                  </div>
+                  <span className="rounded-full bg-ref-neon px-3 py-1 font-mono text-xs font-bold text-ref-black">
+                    {formatReadBadge(featured?.readingTime)}
+                  </span>
                 </div>
-              )}
-            </article>
-          );
-        })}
-      </section>
+              </Link>
+            </div>
 
-      {/* ── LATEST WRITING ── */}
-      <section style={{ marginBottom: "64px" }}>
-        <SectionHeading
-          eyebrow="Latest Writing"
-          title="Deep dives for code, intelligence, and systems."
-          description="Polished work on Linux debugging, AI implementation, and architecture decisions."
-          newCount={2}
-          viewAllHref="/blog"
-          viewAllLabel="View all writing →"
-        />
-
-        {/* Featured post */}
-        <article
-          className="glass fade-up"
-          style={{ borderRadius: "18px", overflow: "hidden", display: "grid", gridTemplateColumns: "1fr 1fr", marginBottom: "14px" }}
-        >
-          <div style={{ minHeight: "280px", position: "relative", borderRight: "1px solid var(--border)", overflow: "hidden", backgroundImage: `url('${featured.coverImage}')`, backgroundSize: "cover", backgroundPosition: "center" }}>
-            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, rgba(13,15,32,0.55), rgba(13,15,32,0.25))" }} />
-            <span style={{ position: "absolute", bottom: "16px", left: "16px", fontFamily: "var(--mono)", fontSize: "9px", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#fff", background: "color-mix(in srgb, var(--purple) 30%, transparent)", border: "1px solid color-mix(in srgb, var(--purple) 40%, transparent)", padding: "3px 8px", borderRadius: "4px" }}>Featured</span>
+            <div className="flex flex-col items-start gap-4 lg:col-span-6">
+              <span className="font-mono text-xs font-bold text-ref-muted">Featured deep dive</span>
+              <h2 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-ref-black">
+                Reading Linux Failures From the Terminal Up
+              </h2>
+              <p className="max-w-md text-sm leading-relaxed text-ref-muted">
+                When dashboards lag behind reality, /proc/pressure, dmesg, and ss isolate cgroup throttling and socket drops in minutes.
+              </p>
+              <Link
+                href={`/blog/${featured?.slug ?? "reading-linux-failures-from-the-terminal-up"}`}
+                className="rounded-full bg-ref-black px-6 py-3 text-sm font-semibold text-ref-white transition-colors hover:bg-ref-ink"
+              >
+                Read Deep Dive
+              </Link>
+            </div>
           </div>
-          <div style={{ padding: "32px 30px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-            <div>
-              <div style={{ fontFamily: "var(--mono)", fontSize: "10px", color: "var(--sub)", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: "14px", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-                <span style={{ background: "color-mix(in srgb, var(--purple) 12%, transparent)", color: "var(--purple)", border: "1px solid color-mix(in srgb, var(--purple) 25%, transparent)", padding: "3px 8px", borderRadius: "5px", fontSize: "9px", fontWeight: 700 }}>✦ Featured</span>
-                <span style={{ color: "var(--purple)" }}>{featured.category}</span>
-                <span>·</span>
-                <span>{featured.readingTime}</span>
-                <span>·</span>
-                <span>{new Date(featured.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
-              </div>
-              <h2 style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "26px", fontWeight: 800, color: "var(--text)", lineHeight: 1.2, letterSpacing: "-0.03em", marginBottom: "14px" }}>{featured.title}</h2>
-              <p style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "14px", color: "var(--muted)", lineHeight: 1.75, marginBottom: "20px" }}>{featured.excerpt}</p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "24px" }}>
-                {featured.tags.map((tag) => (
-                  <Link key={tag.slug} href={`/tags/${tag.slug}`} className="tag tag-purple">{tag.label}</Link>
-                ))}
+
+          {/* Showcase B: production AI and tooling, with the next post's cover as the card image */}
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <div className="order-2 flex flex-col items-start gap-4 lg:order-1 lg:col-span-6">
+              <span className="font-mono text-xs font-bold text-ref-muted">Production AI and tooling</span>
+              <h2 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-ref-black">
+                Built for production AI &amp; observability
+              </h2>
+              <p className="max-w-md text-sm leading-relaxed text-ref-muted">
+                From deterministic RAG evaluation harnesses to lightweight Rust eBPF daemons, explore the open-source systems behind the writing.
+              </p>
+              <Link href="/about" className="rounded-full bg-ref-black px-6 py-3 text-sm font-semibold text-ref-white transition-colors hover:bg-ref-ink">
+                View Portfolio
+              </Link>
+            </div>
+
+            <div className="relative order-1 flex justify-center lg:order-2 lg:col-span-6">
+              <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ref-mint" aria-hidden="true" />
+              <div className="relative z-10 w-full max-w-[440px] overflow-hidden rounded-2xl bg-ref-black text-ref-white shadow-xl">
+                <img
+                  src={secondCover}
+                  alt="AI retrieval pipeline"
+                  className="h-44 w-full object-cover"
+                />
+                <div className="flex items-center justify-between p-5">
+                  <div>
+                    <span className="font-mono text-xs text-ref-neon">evalgate · psi-watch</span>
+                    <div className="mt-0.5 font-display text-base font-bold">41% Lower p95 Latency</div>
+                  </div>
+                  <span className="rounded-full bg-ref-neon px-3 py-1 font-mono text-xs font-bold text-ref-black">KL · MY</span>
+                </div>
               </div>
             </div>
-            <Link href={`/blog/${featured.slug}`} style={{ fontFamily: "var(--mono)", fontSize: "11px", fontWeight: 700, color: "var(--purple)", textDecoration: "none" }}>
-              Read featured article →
-            </Link>
           </div>
-        </article>
 
-        {/* Post grid */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "14px" }}>
-          {latestPosts.map((post) => <PostCard key={post.slug} post={post} />)}
-        </div>
-      </section>
-
-      {/* ── SUBSCRIBE STRIP ── */}
-      <section
-        className="glass fade-up"
-        style={{
-          borderRadius: "18px", padding: "36px 40px", marginBottom: "64px",
-          position: "relative", overflow: "hidden",
-        }}
-      >
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "1.5px", background: "linear-gradient(90deg, transparent, var(--cyan) 30%, var(--purple) 70%, transparent)", opacity: 0.5 }} />
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "32px", flexWrap: "wrap" }}>
-          <div>
-            <h3 style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "20px", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--text)", marginBottom: "6px" }}>Get new articles in your inbox.</h3>
-            <p style={{ fontFamily: "var(--font-sans, system-ui)", fontSize: "13px", color: "var(--muted)", lineHeight: 1.65, maxWidth: "400px" }}>No noise — only new essays and discoveries, sent when they ship. Unsubscribe any time.</p>
+          {/* Closing subscribe banner: black panel, mail-app signup form, RSS mentioned in the copy */}
+          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-ref-black p-8 text-ref-white md:flex-row md:items-center">
+            <div className="max-w-md">
+              <span className="font-mono text-xs font-bold text-ref-neon">Subscribe</span>
+              <h2 className="mt-1 font-display text-2xl font-bold">Monthly engineering dispatches</h2>
+              <p className="mt-1 text-xs text-white/75">Receive new articles and field notes by email, or follow the plain RSS feed.</p>
+            </div>
+            <LandingSubscribeForm />
           </div>
-          <NewsletterForm />
         </div>
       </section>
 
-      {/* ── DISCOVERIES ── */}
-      <section style={{ marginBottom: "64px" }}>
-        <SectionHeading
-          eyebrow="Discoveries"
-          title="A terminal log for smaller findings."
-          description="Short notes for sharp observations that deserve saving before they become full essays."
-          newCount={3}
-          viewAllHref="/notes"
-          viewAllLabel="View all notes →"
-        />
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "14px" }}>
-          {latestNotes.map((note) => <NoteCard key={note.slug} note={note} />)}
-        </div>
-      </section>
-
+      {/* 5. Footer */}
+      <LandingFooter />
     </div>
   );
 }

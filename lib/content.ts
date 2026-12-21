@@ -1,3 +1,4 @@
+// Developer: Benedict O.
 import { cache } from "react";
 import { createClient, groq } from "next-sanity";
 import { toPlainText, type PortableTextBlock } from "@portabletext/react";
@@ -146,6 +147,8 @@ type SanityNote = {
   publishedAt?: string;
   tags?: string[];
   body?: PortableTextBlock[];
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 const sanityClient = createClient({
@@ -182,6 +185,48 @@ const noteQuery = groq`*[_type == "note" && defined(slug.current)] | order(publi
   excerpt,
   publishedAt,
   tags,
+  seoTitle,
+  seoDescription,
+  "body": body[]{
+    ...,
+    _type == "image" => {
+      ...,
+      "url": asset->url,
+      "alt": coalesce(alt, "")
+    }
+  }
+}`;
+
+// Single-document variants so detail pages fetch one post/note instead of every body in the dataset
+const postBySlugQuery = groq`*[_type == "post" && slug.current == $slug][0] {
+  title,
+  "slug": slug.current,
+  excerpt,
+  publishedAt,
+  category,
+  featured,
+  "coverImage": coverImage.asset->url,
+  tags,
+  seoTitle,
+  seoDescription,
+  "content": body[]{
+    ...,
+    _type == "image" => {
+      ...,
+      "url": asset->url,
+      "alt": coalesce(alt, "")
+    }
+  }
+}`;
+
+const noteBySlugQuery = groq`*[_type == "note" && slug.current == $slug][0] {
+  title,
+  "slug": slug.current,
+  excerpt,
+  publishedAt,
+  tags,
+  seoTitle,
+  seoDescription,
   "body": body[]{
     ...,
     _type == "image" => {
@@ -226,7 +271,9 @@ function normalizePost(post: SanityPost): Post | null {
     featured: post.featured,
     coverImage: post.coverImage,
     tags: (post.tags ?? []).filter(Boolean).map(toTag),
-    content
+    content,
+    seoTitle: post.seoTitle,
+    seoDescription: post.seoDescription
   };
 }
 
@@ -239,7 +286,9 @@ function normalizeNote(note: SanityNote): Note | null {
     excerpt: note.excerpt || portableTextToString(body).slice(0, 180),
     publishedAt: note.publishedAt || new Date().toISOString(),
     tags: (note.tags ?? []).filter(Boolean).map(toTag),
-    body
+    body,
+    seoTitle: note.seoTitle,
+    seoDescription: note.seoDescription
   };
 }
 
@@ -249,9 +298,11 @@ const getContentData = cache(async () => {
   }
 
   try {
+    // Revalidate hourly so newly published Sanity content appears without a redeploy
+    const fetchOptions = { next: { revalidate: 3600 } };
     const [sanityPosts, sanityNotes] = await Promise.all([
-      sanityClient.fetch<SanityPost[]>(postQuery),
-      sanityClient.fetch<SanityNote[]>(noteQuery)
+      sanityClient.fetch<SanityPost[]>(postQuery, {}, fetchOptions),
+      sanityClient.fetch<SanityNote[]>(noteQuery, {}, fetchOptions)
     ]);
 
     const posts = sanityPosts.map(normalizePost).filter((post): post is Post => Boolean(post));
@@ -261,7 +312,9 @@ const getContentData = cache(async () => {
       posts: posts.length > 0 ? posts : seedPosts,
       notes: notes.length > 0 ? notes : seedNotes
     };
-  } catch {
+  } catch (error) {
+    // Log before falling back: silent seed content would hide a real Sanity outage behind demo posts
+    console.error("[content] Sanity fetch failed, falling back to seed content:", error);
     return { posts: seedPosts, notes: seedNotes };
   }
 });
@@ -281,14 +334,50 @@ export async function getLatestNotes(limit?: number) {
   return typeof limit === "number" ? notes.slice(0, limit) : notes;
 }
 
-export async function getPostBySlug(slug: string) {
+// Fetch one post by slug from Sanity, falling back to seed content when Sanity is empty or unavailable
+const fetchPostBySlug = cache(async (slug: string): Promise<Post | undefined> => {
+  if (isSanityConfigured()) {
+    try {
+      const post = await sanityClient.fetch<SanityPost | null>(
+        postBySlugQuery,
+        { slug },
+        { next: { revalidate: 3600 } }
+      );
+      const normalized = post ? normalizePost(post) : null;
+      if (normalized) return normalized;
+    } catch (error) {
+      console.error(`[content] Failed to fetch post "${slug}" from Sanity:`, error);
+    }
+  }
   const { posts } = await getContentData();
   return posts.find((post) => post.slug === slug);
+});
+
+export async function getPostBySlug(slug: string) {
+  return fetchPostBySlug(slug);
 }
 
-export async function getNoteBySlug(slug: string) {
+// Fetch one note by slug from Sanity, falling back to seed content when Sanity is empty or unavailable
+const fetchNoteBySlug = cache(async (slug: string): Promise<Note | undefined> => {
+  if (isSanityConfigured()) {
+    try {
+      const note = await sanityClient.fetch<SanityNote | null>(
+        noteBySlugQuery,
+        { slug },
+        { next: { revalidate: 3600 } }
+      );
+      const normalized = note ? normalizeNote(note) : null;
+      if (normalized) return normalized;
+    } catch (error) {
+      console.error(`[content] Failed to fetch note "${slug}" from Sanity:`, error);
+    }
+  }
   const { notes } = await getContentData();
   return notes.find((note) => note.slug === slug);
+});
+
+export async function getNoteBySlug(slug: string) {
+  return fetchNoteBySlug(slug);
 }
 
 export async function getPostsByTag(slug: string) {
@@ -310,11 +399,22 @@ export async function getAllTags() {
 
 export type Pillar = "code" | "intelligence" | "systems";
 
+// Whole-word matching, so a category like "Available tooling" is not misread as AI work
+const INTELLIGENCE_TERMS = new Set(["ai", "llm", "ml", "intelligence", "artificial", "machine", "learning"]);
+const SYSTEMS_TERMS = new Set(["linux", "system", "systems", "debug", "debugging", "kernel", "observability", "infrastructure"]);
+
 export function getCategoryPillar(category: string): Pillar {
-  const lower = category.toLowerCase();
-  if (lower.includes("ai") || lower.includes("intelligence") || lower.includes("machine")) return "intelligence";
-  if (lower.includes("system") || lower.includes("linux") || lower.includes("debug") || lower.includes("kernel")) return "systems";
+  const words = category.toLowerCase().match(/[a-z]+/g) ?? [];
+  if (words.some((word) => INTELLIGENCE_TERMS.has(word))) return "intelligence";
+  if (words.some((word) => SYSTEMS_TERMS.has(word))) return "systems";
   return "code";
+}
+
+// Counts items published in the current calendar month, for the honest "new this month" badge
+export function countNewThisMonth(items: { publishedAt: string }[]): number {
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  return items.filter((item) => new Date(item.publishedAt).getTime() >= monthStart).length;
 }
 
 export async function getPostsByCategory(pillar: Pillar): Promise<Post[]> {

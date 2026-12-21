@@ -20,7 +20,7 @@ export default async function NotesPage() {
         viewAllHref="/blog"
         viewAllLabel="Read full articles →"
       />
-      <div style={{ display: "grid", gap: "14px", gridTemplateColumns: "repeat(3, 1fr)" }}>
+      <div className="notes-grid" style={{ display: "grid", gap: "14px", gridTemplateColumns: "repeat(3, 1fr)" }}>
         {notes.map((note) => <NoteCard key={note.slug} note={note} />)}
       </div>
     </div>

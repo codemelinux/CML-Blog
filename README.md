@@ -39,7 +39,9 @@ app/
   notes/
     page.tsx                  # Notes / discoveries feed
     [slug]/page.tsx           # Note detail
+  tags/page.tsx               # Tag index
   tags/[tag]/page.tsx         # Tag archive
+  feed.xml/route.ts           # RSS feed (articles + discoveries)
   studio/[[...tool]]/page.tsx # Legacy Studio redirect
   api/draft-mode/
     enable/route.ts
@@ -114,6 +116,7 @@ public/brand/
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project ID |
 | `NEXT_PUBLIC_SANITY_DATASET` | Sanity dataset name |
 | `SANITY_API_TOKEN` | Read token for draft/preview mode |
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL used for sitemap, metadata, and the RSS feed (falls back to `VERCEL_URL`, then `https://codemelinux.vercel.app`) |
 
 If Sanity is not configured or has no content yet, the site falls back to local seed content.
 
@@ -123,7 +126,6 @@ If Sanity is not configured or has no content yet, the site falls back to local 
 npm run dev        # Start local dev server
 npm run build      # Create production build
 npm run start      # Serve production build locally
-npm run lint       # Run lint script
 npm run typecheck  # Run TypeScript check
 ```
 

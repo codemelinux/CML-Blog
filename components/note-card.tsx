@@ -1,4 +1,6 @@
+// Developer: Benedict O.
 import Link from "next/link";
+import { ShareButton } from "@/components/share-button";
 import type { Note } from "@/lib/types";
 
 export function NoteCard({ note }: { note: Note }) {
@@ -38,16 +40,7 @@ export function NoteCard({ note }: { note: Note }) {
         >
           Open note →
         </Link>
-        <button
-          type="button"
-          aria-label="Share note"
-          style={{
-            fontFamily: "var(--mono)", fontSize: "11px", color: "var(--sub)",
-            background: "none", border: "none", cursor: "pointer", padding: 0
-          }}
-        >
-          ⎋ Share
-        </button>
+        <ShareButton label="Share note" />
       </div>
     </article>
   );

@@ -1,3 +1,4 @@
+// Developer: Benedict O.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLatestPosts } from "@/lib/content";
@@ -202,8 +203,8 @@ const anchorOffset: React.CSSProperties = {
 };
 
 const SOCIAL_ICONS = {
-  GitHub: "https://api.iconify.design/simple-icons:github.svg?color=%23F0F0F0",
-  LinkedIn: "https://api.iconify.design/simple-icons:linkedin.svg?color=%230A66C2",
+  GitHub: "https://api.iconify.design/simple-icons:github.svg",
+  LinkedIn: "https://api.iconify.design/simple-icons:linkedin.svg",
 } as const;
 
 export default async function AboutPage() {
@@ -211,6 +212,7 @@ export default async function AboutPage() {
 
   return (
     <div
+      className="about-layout"
       style={{
         minHeight: "100vh",
         color: C.text,
@@ -221,6 +223,7 @@ export default async function AboutPage() {
       }}
     >
       <aside
+        className="about-sidebar"
         style={{
           position: "sticky",
           top: "96px",
@@ -271,7 +274,7 @@ export default async function AboutPage() {
         >
           <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "2px", background: C.gradWide }} />
 
-          <div style={{ display: "flex", alignItems: "center", gap: "20px", marginBottom: "20px", position: "relative" }}>
+          <div className="about-hero-top" style={{ display: "flex", alignItems: "center", gap: "20px", marginBottom: "20px", position: "relative" }}>
             <div
               style={{
                 width: "62px",
@@ -392,7 +395,7 @@ export default async function AboutPage() {
 
         <section id="projects" style={anchorOffset}>
           {sectionHeading("Projects")}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+          <div className="about-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
             {PROJECTS.map((project) => (
               <article key={project.name} style={card({ padding: "18px", position: "relative", overflow: "hidden", display: "flex", flexDirection: "column" })}>
                 <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "2px", background: C.gradWide }} />
@@ -430,7 +433,7 @@ export default async function AboutPage() {
           {sectionHeading("Experience")}
           <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
             {EXPERIENCE.map(({ role, org, desc }) => (
-              <article key={role} style={{ display: "grid", gridTemplateColumns: "120px 1fr", gap: "16px" }}>
+              <article key={role} className="about-timeline-item" style={{ display: "grid", gridTemplateColumns: "120px 1fr", gap: "16px" }}>
                 <p style={{ fontSize: "10px", color: C.green, fontWeight: 700, paddingTop: "2px", textAlign: "right", lineHeight: 1.4 }}>2024<br />Present</p>
                 <div style={{ borderLeft: `2px solid ${C.border}`, paddingLeft: "16px", position: "relative" }}>
                   <div style={{ position: "absolute", left: "-5px", top: "6px", width: "8px", height: "8px", borderRadius: "50%", background: C.grad }} />
@@ -445,7 +448,7 @@ export default async function AboutPage() {
 
         <section id="education" style={anchorOffset}>
           {sectionHeading("Education")}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+          <div className="about-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
             {EDUCATION.map(({ degree, school }) => (
               <div key={degree} style={card({ borderRadius: "10px", padding: "16px" })}>
                 <p style={{ fontSize: "12px", fontWeight: 700, color: C.text, marginBottom: "4px", lineHeight: 1.3 }}>
@@ -498,10 +501,10 @@ export default async function AboutPage() {
 
         <section id="contact" style={{ ...anchorOffset, paddingBottom: "16px" }}>
           {sectionHeading("Contact")}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+          <div className="about-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
             {(
               [
-                { icon: "@", label: "Email", value: "benblue47@gmail.com", href: "mailto:benblue47@gmail.com" },
+                { icon: "@", label: "Email", value: siteConfig.email, href: `mailto:${siteConfig.email}` },
                 { icon: "GH", iconUrl: SOCIAL_ICONS.GitHub, label: "GitHub", value: "github.com/codemelinux", href: siteConfig.socials.github },
                 { icon: "IN", iconUrl: SOCIAL_ICONS.LinkedIn, label: "LinkedIn", value: "linkedin.com/in/benedict-u", href: siteConfig.socials.linkedin },
                 { icon: "MY", label: "Location", value: "Kuala Lumpur, Malaysia", href: null },
@@ -526,7 +529,16 @@ export default async function AboutPage() {
                     }}
                   >
                     {"iconUrl" in social ? (
-                      <img src={social.iconUrl} alt="" aria-hidden="true" style={{ width: "15px", height: "15px", objectFit: "contain" }} />
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          width: "15px",
+                          height: "15px",
+                          background: C.purple,
+                          WebkitMask: `url(${social.iconUrl}) center / contain no-repeat`,
+                          mask: `url(${social.iconUrl}) center / contain no-repeat`,
+                        }}
+                      />
                     ) : (
                       icon
                     )}
