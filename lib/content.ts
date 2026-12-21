@@ -8,10 +8,22 @@ import { EPISODE_ONE_POST } from "@/lib/episodeOnePost";
 import { EPISODE_ONE_NOTES } from "@/lib/episodeOneNotes";
 import { EPISODE_TWO_POST, EPISODE_TWO_NOTES } from "@/lib/episodeTwoContent";
 import { EPISODE_THREE_POST, EPISODE_THREE_NOTES } from "@/lib/episodeThreeContent";
+import { EPISODE_FOUR_POST, EPISODE_FOUR_NOTES } from "@/lib/episodeFourContent";
+import { EPISODE_SIX_POST, EPISODE_SIX_NOTES } from "@/lib/episodeSixContent";
+import { EPISODE_SEVEN_POST, EPISODE_SEVEN_NOTES } from "@/lib/episodeSevenContent";
+import { EPISODE_EIGHT_POST, EPISODE_EIGHT_NOTES } from "@/lib/episodeEightContent";
+import { EPISODE_NINE_POST, EPISODE_NINE_NOTES } from "@/lib/episodeNineContent";
+import { EPISODE_TEN_POST, EPISODE_TEN_NOTES } from "@/lib/episodeTenContent";
 
 // Newer episodes lead when several entries share the same publication date.
-const LOCAL_POSTS: Post[] = [EPISODE_THREE_POST, EPISODE_TWO_POST, EPISODE_ONE_POST];
-const LOCAL_NOTES: Note[] = [...EPISODE_THREE_NOTES, ...EPISODE_TWO_NOTES, ...EPISODE_ONE_NOTES];
+const LOCAL_POSTS: Post[] = [
+  EPISODE_TEN_POST, EPISODE_NINE_POST, EPISODE_EIGHT_POST, EPISODE_SEVEN_POST,
+  EPISODE_SIX_POST, EPISODE_FOUR_POST, EPISODE_THREE_POST, EPISODE_TWO_POST, EPISODE_ONE_POST
+];
+const LOCAL_NOTES: Note[] = [
+  ...EPISODE_TEN_NOTES, ...EPISODE_NINE_NOTES, ...EPISODE_EIGHT_NOTES, ...EPISODE_SEVEN_NOTES,
+  ...EPISODE_SIX_NOTES, ...EPISODE_FOUR_NOTES, ...EPISODE_THREE_NOTES, ...EPISODE_TWO_NOTES, ...EPISODE_ONE_NOTES
+];
 
 const seedPosts: Post[] = LOCAL_POSTS;
 

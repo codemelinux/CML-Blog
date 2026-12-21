@@ -16,7 +16,7 @@ const ARTICLE_CONTENT = [
   episodeText("words", "In this simple command line, the first word is the command name and --version is an argument passed to it. I intended to run python3, but typed pyhton3. Bash works with the name on the line; it cannot infer the spelling I had in mind."),
   episodeText("comparison", "Compare the command with the instructions you are following, one character at a time. The h and t are reversed here. That is evidence for correcting the spelling. It is not evidence for reinstalling Python."),
   episodeText("correct-heading", "Correct The Name And Verify The Response", "h2"),
-  episodeShell("version", "$ python3 --version\nPython 3.12.3"),
+  episodeShell("version-example", "$ python3 --version\nPython 3.12.3"),
   episodeText("version", "The version number above is an example; yours may differ. The useful observation is that Python answered the corrected command. The typo explains this failure, and the version output confirms that the intended command can run in this session."),
   episodeText("boundary", "This does not tell us that every Python environment or project dependency is ready. It answers the narrower question we asked: can this shell run python3 --version? Keep the conclusion as specific as the check."),
   episodeText("lookup-heading", "Ask Bash What It Would Use", "h2"),
