@@ -5,6 +5,7 @@ import { toPlainText, type PortableTextBlock } from "@portabletext/react";
 import type { Note, Post, Tag } from "@/lib/types";
 import { isSanityConfigured } from "@/lib/sanity";
 import { EPISODE_ONE_POST } from "@/lib/episodeOnePost";
+import { EPISODE_ONE_NOTES } from "@/lib/episodeOneNotes";
 
 const tags: Tag[] = [
   { slug: "linux", label: "Linux" },
@@ -95,38 +96,7 @@ Good diagnostic output is narrow, named, and easy to compare across runs.`
   }
 ];
 
-const seedNotes: Note[] = [
-  {
-    slug: "logs-are-interface-design",
-    title: "Logs are interface design",
-    excerpt:
-      "A log line is a UI for the engineer who gets paged later. Make it readable, scoped, and useful.",
-    publishedAt: "2026-04-25",
-    tags: [tags[1], tags[3]],
-    body:
-      "The best logs answer what happened, where it happened, and which identifier connects the next command."
-  },
-  {
-    slug: "prompts-need-version-control",
-    title: "Prompts need version control",
-    excerpt:
-      "If a prompt changes behavior in production, it deserves the same review discipline as code.",
-    publishedAt: "2026-04-18",
-    tags: [tags[2], tags[4]],
-    body:
-      "Prompt changes alter product behavior. Store versions, track evaluation results, and make rollback boring."
-  },
-  {
-    slug: "linux-first-is-a-debugging-advantage",
-    title: "Linux-first is a debugging advantage",
-    excerpt:
-      "Knowing the operating system gives you better questions before you reach for a dashboard.",
-    publishedAt: "2026-04-09",
-    tags: [tags[0], tags[1]],
-    body:
-      "A dashboard can show symptoms, but the OS often tells you the mechanism: files, sockets, processes, memory, pressure."
-  }
-];
+const seedNotes: Note[] = EPISODE_ONE_NOTES;
 
 type SanityPost = {
   title?: string;
@@ -304,6 +274,14 @@ function includeEpisodeOne(posts: Post[]): Post[] {
   return [...publishedPosts].sort((first, second) => Date.parse(second.publishedAt) - Date.parse(first.publishedAt));
 }
 
+// Returns episode quick reads alongside CMS notes, preserving CMS edits to matching slugs.
+function includeEpisodeOneNotes(notes: Note[]): Note[] {
+  const cmsSlugs = new Set(notes.map((note) => note.slug));
+  // Keep the real quick reads available when unrelated notes are added to Sanity.
+  const localNotes = EPISODE_ONE_NOTES.filter((note) => !cmsSlugs.has(note.slug));
+  return [...localNotes, ...notes].sort((first, second) => Date.parse(second.publishedAt) - Date.parse(first.publishedAt));
+}
+
 // Returns cached CMS content with local fallbacks when the dataset is empty or unavailable.
 const getContentData = cache(async () => {
   if (!isSanityConfigured()) {
@@ -323,7 +301,7 @@ const getContentData = cache(async () => {
 
     return {
       posts: includeEpisodeOne(posts.length > 0 ? posts : seedPosts),
-      notes: notes.length > 0 ? notes : seedNotes
+      notes: includeEpisodeOneNotes(notes)
     };
   } catch (error) {
     // Log before falling back: silent seed content would hide a real Sanity outage behind demo posts
