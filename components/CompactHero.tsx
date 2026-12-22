@@ -15,7 +15,7 @@ export function CompactHero({ featuredHref, featuredTitle }: CompactHeroProps) {
       <img src="/hero/hero-poster.jpg" alt="" className="cml-compact-backdrop" fetchPriority="high" />
       <div className="cml-container cml-compact-layout">
         <div className="cml-compact-copy">
-          <h1 id="hero-heading" className="cml-hero-title">Linux, code, and practical AI from the terminal up</h1>
+          <h1 id="hero-heading" className="cml-hero-title">Linux, Code, And Practical AI From The Terminal Up</h1>
           <p className="cml-hero-sub">Understand what runs on your machine, one walkthrough at a time.</p>
           <div className="cml-hero-actions">
             <Link href="/blog" className="cml-hero-cta">Start reading <span aria-hidden="true">→</span></Link>

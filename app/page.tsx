@@ -90,7 +90,7 @@ export default async function HomePage() {
                     <span className="cml-reading-dot" aria-hidden="true" />
                     <span>The CodeMeLinux journal</span>
                   </p>
-                  <h2 id="reading-room">The reading room</h2>
+                  <h2 id="reading-room">The Reading Room</h2>
                 </div>
                 <p>
                   Long reads. Small discoveries.<br />
