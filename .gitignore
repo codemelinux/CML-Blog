@@ -10,4 +10,5 @@ coverage
 dist
 .superpowers
 backups/
+review/
 *.tsbuildinfo

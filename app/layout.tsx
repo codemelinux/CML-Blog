@@ -2,6 +2,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { siteConfig } from "@/lib/site";
+import { BottomNav } from "@/components/BottomNav";
 import { NoFlashScript } from "@/components/theme-provider";
 import "./globals.css";
 
@@ -79,7 +80,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <NoFlashScript />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Bottom bar mounts at the root so the full-bleed landing page gets it too, not only the reading shell. */}
+        <BottomNav />
+      </body>
     </html>
   );
 }

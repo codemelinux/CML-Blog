@@ -4,7 +4,9 @@ import Link from "next/link";
 import { PostCard } from "@/components/post-card";
 import { NoteCard } from "@/components/note-card";
 import { SectionHeading } from "@/components/section-heading";
+import { Pagination } from "@/components/Pagination";
 import { countNewThisMonth, getCategoryPillar, getLatestNotes, getLatestPosts, type Pillar } from "@/lib/content";
+import { ARTICLE_PAGE_SIZE, NOTE_PAGE_SIZE, paginate, parsePageParam } from "@/lib/pagination";
 import { TOPICS } from "@/lib/siteNavigation";
 import type { Note } from "@/lib/types";
 
@@ -31,7 +33,8 @@ type TypeFilter = (typeof TYPE_FILTERS)[number]["value"];
 
 // Stream topic filters are derived from TOPICS so a new topic appears here automatically, with no page edits
 const TOPIC_FILTERS: { value: Pillar | "all"; label: string }[] = [
-  { value: "all", label: "All writing" },
+  // "All topics" (not "All writing") so the topic row never repeats the type row's first chip
+  { value: "all", label: "All topics" },
   ...TOPICS.map((topic) => ({ value: topic.pillar, label: topic.label }))
 ];
 
@@ -63,16 +66,20 @@ function groupNotesByMonth(notes: Note[]): { label: string; items: Note[] }[] {
 }
 
 // Renders the single writing archive: topic slots for articles, a type filter (all / articles / quick reads), then the matching stream
-export default async function BlogPage({ searchParams }: { searchParams: Promise<{ category?: string; type?: string }> }) {
-  const { category, type } = await searchParams;
+export default async function BlogPage({ searchParams }: { searchParams: Promise<{ category?: string; type?: string; page?: string }> }) {
+  const { category, type, page } = await searchParams;
   const active = parsePillar(category);
   const activeType = parseType(type);
+  const requestedPage = parsePageParam(page);
   const [allPosts, allNotes] = await Promise.all([getLatestPosts(), getLatestNotes()]);
 
   // Article views honour the topic filter; quick reads have no topics and always show the full log
   const posts = active === "all" ? allPosts : allPosts.filter((post) => getCategoryPillar(post.category) === active);
   const activeLabel = TOPIC_FILTERS.find((filter) => filter.value === active)?.label ?? "All writing";
-  const noteGroups = groupNotesByMonth(allNotes);
+  // Both streams paginate with the one ?page= param; article cards are tall so six fill a page, compact note rows take ten
+  const articlePage = paginate(posts, requestedPage, ARTICLE_PAGE_SIZE);
+  const notePage = paginate(allNotes, requestedPage, NOTE_PAGE_SIZE);
+  const noteGroups = groupNotesByMonth(notePage.pageItems);
 
   // Builds a type-filter URL that keeps the topic filter for article views and drops it for quick reads, which have no topics
   function typeHref(target: TypeFilter): string {
@@ -85,6 +92,16 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   function topicHref(value: Pillar | "all"): string {
     if (activeType === "article") return value === "all" ? "/blog?type=article" : `/blog?type=article&category=${value}`;
     return value === "all" ? "/blog" : `/blog?category=${value}`;
+  }
+
+  // Builds a pager URL that keeps the active type/topic filters; page 1 omits the param so the canonical first page stays clean
+  function pageHref(target: number): string {
+    const params = new URLSearchParams();
+    if (activeType !== "all") params.set("type", activeType);
+    if (activeType !== "note" && active !== "all") params.set("category", active);
+    if (target > 1) params.set("page", String(target));
+    const query = params.toString();
+    return query ? `/blog?${query}` : "/blog";
   }
 
   // Stream count line per type, so the heading always states exactly what is being shown
@@ -160,7 +177,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
         </div>
 
         {/* Type chips switch between the full archive, articles only, and quick reads only */}
-        <div className="cml-filter-row mb-3 mt-5" role="group" aria-label="Filter by writing type">
+        <div className="cml-filter-row cml-filter-row--type mb-3 mt-5" role="group" aria-label="Filter by writing type">
           {TYPE_FILTERS.map((filter) => {
             const isActive = filter.value === activeType;
             return (
@@ -178,7 +195,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
 
         {/* Topic chips filter the article stream in place; hidden for quick reads, which are organised by date instead */}
         {activeType !== "note" && (
-          <div className="cml-filter-row mb-8" role="group" aria-label="Filter articles by topic">
+          <div className="cml-filter-row cml-filter-row--topic mb-8" role="group" aria-label="Filter articles by topic">
             {TOPIC_FILTERS.map((filter) => {
               const isActive = filter.value === active;
               return (
@@ -188,6 +205,8 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
                   aria-current={isActive ? "true" : undefined}
                   className={isActive ? "cml-filter-chip is-active" : "cml-filter-chip"}
                 >
+                  {/* Same prompt marks as the topic cards above, so the buttons read as switches for those slots; "all" takes the * glob */}
+                  <span aria-hidden="true" className="cml-filter-glyph">{TOPIC_GLYPHS[filter.value] ?? "*"}</span>
                   {filter.label}
                 </Link>
               );
@@ -200,21 +219,25 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
           allNotes.length === 0 ? (
             <p className="cml-empty">No quick reads published yet.</p>
           ) : (
-            noteGroups.map((group) => (
-              <section key={group.label} aria-label={group.label} className="mt-10">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="font-display text-xl font-extrabold tracking-tight text-ref-black">{group.label}</h3>
-                  <p className="font-mono text-xs tabular-nums text-ref-muted">
-                    {group.items.length} {group.items.length === 1 ? "quick read" : "quick reads"}
-                  </p>
-                </div>
-                <div className="cml-note-list">
-                  {group.items.map((note) => (
-                    <NoteCard key={note.slug} note={note} headingLevel="h3" showQuickRead />
-                  ))}
-                </div>
-              </section>
-            ))
+            <>
+              {/* Month groups are built from this page's slice only, so a month can continue across the pager */}
+              {noteGroups.map((group) => (
+                <section key={group.label} aria-label={group.label} className="mt-10">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h3 className="font-display text-xl font-extrabold tracking-tight text-ref-black">{group.label}</h3>
+                    <p className="font-mono text-xs tabular-nums text-ref-muted">
+                      {group.items.length} {group.items.length === 1 ? "quick read" : "quick reads"}
+                    </p>
+                  </div>
+                  <div className="cml-note-list">
+                    {group.items.map((note) => (
+                      <NoteCard key={note.slug} note={note} headingLevel="h3" showQuickRead />
+                    ))}
+                  </div>
+                </section>
+              ))}
+              <Pagination page={notePage.page} totalPages={notePage.totalPages} hrefForPage={pageHref} label="Quick reads pages" />
+            </>
           )
         )}
 
@@ -226,12 +249,16 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
                 {active === "all" ? "No articles published yet. Check back soon." : `No articles filed under ${activeLabel} yet. Check back soon`}
               </p>
             ) : (
-              <div className="cml-archive-grid">
-                {posts.map((post) => <PostCard key={post.slug} post={post} />)}
-              </div>
+              <>
+                <div className="cml-archive-grid">
+                  {articlePage.pageItems.map((post) => <PostCard key={post.slug} post={post} />)}
+                </div>
+                <Pagination page={articlePage.page} totalPages={articlePage.totalPages} hrefForPage={pageHref} label="Articles pages" />
+              </>
             )}
 
-            {activeType === "all" && allNotes.length > 0 && (
+            {/* Quick-reads preview closes only the first article page; repeating it on every page would duplicate the same three notes */}
+            {activeType === "all" && articlePage.page === 1 && allNotes.length > 0 && (
               <div className="mt-14">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <h3 className="font-display text-xl font-extrabold tracking-tight text-ref-black">Quick reads</h3>

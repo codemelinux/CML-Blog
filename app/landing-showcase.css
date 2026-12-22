@@ -1,37 +1,45 @@
 /* Developer: Benedict O. */
-/* Preserve the original showcase character while sharing the clearer site navigation. */
-.cml-showcase .cml-header { background: #070a09; border-bottom-color: #ffffff0f; }
-.cml-showcase .cml-header .cml-brand { color: #fff; }
-.cml-showcase .cml-header-row { min-height: 88px; }
+/* Preserve the dark showcase header as a fixed translucent bar over the full-bleed hero stage. */
+.cml-showcase .cml-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: rgba(10, 14, 15, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+.cml-showcase .cml-header .cml-brand { color: #f4f5f0; }
+.cml-showcase .cml-header-row { min-height: 76px; }
 .cml-showcase .cml-desktop-nav > a,
-.cml-showcase .cml-topic-menu > summary { color: #ffffffc7; }
+.cml-showcase .cml-topic-menu > summary { color: rgba(244, 245, 240, 0.82); }
 .cml-showcase .cml-desktop-nav > a:hover,
 .cml-showcase .cml-desktop-nav > a[aria-current="page"],
 .cml-showcase .cml-topic-menu > summary.cml-nav-current { color: #d7f527; }
 .cml-showcase .cml-header .cml-search-trigger,
-.cml-showcase .cml-header .cml-menu-toggle { background: #ffffff0d; border-color: #ffffff26; color: #fff; }
-.cml-showcase .cml-mobile-nav a { color: #ffffffe0; }
-.cml-showcase .cml-mobile-nav p { color: #ffffff99; }
+.cml-showcase .cml-header .cml-menu-toggle { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); color: #f4f5f0; }
+.cml-showcase .cml-header .cml-search-trigger:hover,
+.cml-showcase .cml-header .cml-menu-toggle:hover { border-color: rgba(255, 255, 255, 0.42); color: #ffffff; }
+.cml-showcase .cml-mobile-nav { background: #0c1210; }
+.cml-showcase .cml-mobile-nav a { color: #f4f5f0; }
+.cml-showcase .cml-mobile-nav p { color: #c2cbc6; }
 .cml-showcase .cml-mobile-nav a:hover,
-.cml-showcase .cml-mobile-nav a[aria-current="page"] { background: #ffffff0d; color: #d7f527; }
+.cml-showcase .cml-mobile-nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.08); color: #d7f527; }
 /* Hairline row dividers in the shared mobile menu need the dark-header tone here */
-.cml-showcase .cml-mobile-nav a { border-bottom-color: #ffffff1f; }
-/* Terminal lines may wrap at token edges on narrow phones instead of squeezing or clipping */
-.cml-showcase .cml-terminal-lines { overflow-wrap: anywhere; }
+.cml-showcase .cml-mobile-nav a { border-bottom-color: rgba(255, 255, 255, 0.14); }
 .cml-showcase .cml-header :where(a, button, summary):focus-visible { outline-color: #d7f527; }
 .cml-showcase .cml-topic-popover :where(a, summary):focus-visible { outline-color: #070a09; }
 .cml-showcase .cml-search-dialog :where(a, button, input):focus-visible { outline-color: #64216f; }
-.cml-showcase .landing-hero-glow { padding-top: 16px; }
-.cml-showcase .cml-terminal-latest { display: block; transition: border-color 160ms ease; }
-.cml-showcase .cml-terminal-latest:hover { border-color: #d7f52780; }
 /* Explicit link colours outrank the global anchor reset and keep dark-button labels visible. */
 .cml-showcase a.bg-ref-black { color: #fff; }
 .cml-showcase a.bg-ref-neon { color: #070a09; }
 .cml-showcase a.text-ref-neon { color: #d7f527; }
 
-/* The lower page reads as a journal: one lead story, a reading list, and an author's desk. */
-.cml-editorial { padding-block: 64px; }
-.cml-editorial-masthead { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding-bottom: 28px; margin-bottom: 40px; border-bottom: 1px solid #070a09; }
+/* The lower page reads as a journal: one lead story, an interactive check, pathways, and an author's desk. */
+.cml-editorial { padding-block: 72px; }
+.cml-editorial-masthead { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding-bottom: 24px; margin-bottom: 40px; }
 .cml-editorial-kicker { font-family: var(--font-jetbrains), monospace; font-size: 11px; line-height: 1.7; color: #55605e; }
 .cml-editorial-masthead h2 { margin-top: 12px; font-family: var(--font-jakarta), sans-serif; font-size: clamp(30px, 3vw, 40px); line-height: 1.2; font-weight: 600; letter-spacing: -1px; }
 .cml-editorial-masthead > p { font-size: 13px; line-height: 1.8; color: #55605e; }
@@ -76,8 +84,7 @@
 .cml-showcase .cml-editorial-dispatch .cml-text-link { color: #fff; font-size: 12px; }
 .cml-editorial-dispatch-actions > span { margin-top: -8px; font-size: 11px; color: #ffffff99; }
 @media (max-width: 900px) {
-  .cml-showcase .cml-header-row { min-height: 72px; }
-  .cml-showcase .landing-hero-glow { padding-top: 0; }
+  .cml-showcase .cml-header-row { min-height: 68px; }
   .cml-editorial-lead { gap: 32px; }
   .cml-editorial-columns { gap: 32px; grid-template-columns: 1.4fr 1fr; }
   .cml-editorial-story { gap: 12px; }
@@ -108,9 +115,4 @@
   .cml-editorial-dispatch-actions { width: 100%; }
   .cml-showcase .cml-editorial-dispatch .cml-editorial-button { width: 100%; justify-content: center; }
   .cml-showcase .cml-editorial-lead-copy .cml-editorial-button { width: 100%; justify-content: center; min-height: 48px; }
-  /* Terminal card steps down a type size on phones so its lines keep their shape */
-  .cml-showcase .cml-terminal-lines { padding: 16px; font-size: 11px; line-height: 1.7; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cml-showcase .cml-terminal-latest { transition: none; }
 }

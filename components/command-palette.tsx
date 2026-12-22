@@ -95,7 +95,11 @@ export function CommandPalette({ posts, notes }: {
 
   return (
     <>
-      <button className="cml-search-trigger" onClick={openSearch} aria-haspopup="dialog">Search <kbd>Ctrl / ⌘ K</kbd></button>
+      {/* Magnifier + label span: the icon keeps Search readable when the label collapses at the narrowest widths */}
+      <button className="cml-search-trigger" onClick={openSearch} aria-haspopup="dialog" aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-3.8-3.8" /></svg>
+        <span className="cml-search-label">Search</span> <kbd>Ctrl / ⌘ K</kbd>
+      </button>
       <dialog ref={dialogRef} className="cml-search-dialog" aria-labelledby="cml-search-title" onCancel={() => setOpen(false)} onClose={() => setOpen(false)} onKeyDown={handleKeys} onClick={(event) => {
         // Native dialog backdrops target the dialog; clicks within its panel must not dismiss it.
         if (event.target === event.currentTarget) setOpen(false);

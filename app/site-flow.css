@@ -157,20 +157,23 @@
   align-items: center;
   gap: 12px;
 }
+/* Menu toggle shares the search trigger's pill metrics so the pair reads as one control set, not two unrelated boxes */
 .cml-menu-toggle {
   display: none;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
   padding: 8px 16px;
-  border: 1px solid #e2e8e7;
+  border: 1px solid #d7dee8;
   border-radius: 999px;
   background: #ffffff;
-  color: #070a09;
-  font-family: var(--font-jetbrains), Consolas, monospace;
-  font-size: 12px;
-  font-weight: 700;
+  color: #46524e;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
+.cml-menu-toggle:hover { border-color: rgba(7, 10, 9, 0.35); color: #070a09; }
 .cml-mobile-nav { padding-block: 4px 20px; max-height: calc(100dvh - 72px); overflow-y: auto; }
 .cml-mobile-nav[hidden] { display: none; }
 /* Mobile menu rows are full-width 48px touch targets separated by hairlines,
@@ -561,6 +564,44 @@ a.cml-eyebrow:hover { color: #070a09; }
   color: #ffffff;
   font-weight: 700;
 }
+/* Prompt glyph inside topic buttons: muted on white, neon only inside the black active fill (never neon text on light) */
+.cml-filter-glyph {
+  font-family: var(--font-jetbrains), Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: #7d8a86;
+}
+.cml-filter-chip.is-active .cml-filter-glyph { color: #d7f527; }
+.cml-filter-row--topic .cml-filter-chip { gap: 8px; }
+/* Archive pager: prev / numbers / next pills matching the filter chips above them */
+.cml-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 40px; }
+.cml-pagination-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #d7dee8;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #46524e;
+  font-size: 14px;
+  font-weight: 600;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.cml-pagination-link:hover { border-color: rgba(7, 10, 9, 0.3); color: #070a09; }
+.cml-pagination-link.is-active { border-color: #070a09; background: #070a09; color: #ffffff; font-weight: 700; }
+.cml-pagination-link.is-disabled { opacity: 0.45; pointer-events: none; }
+.cml-pagination-ellipsis { padding-inline: 2px; color: #9aa5a1; }
+.cml-pagination-count { display: none; font-family: var(--font-jetbrains), Consolas, monospace; font-size: 12px; color: #55605e; }
+@media (max-width: 640px) {
+  /* Phones keep prev / current pill / count / next; the full number run returns on wider screens */
+  .cml-pagination a.cml-pagination-number { display: none; }
+  .cml-pagination-ellipsis { display: none; }
+  .cml-pagination-count { display: inline; width: 100%; text-align: center; }
+}
 .cml-reading-title {
   margin-top: 14px;
   font-family: var(--font-jakarta), "Inter", sans-serif;
@@ -639,8 +680,11 @@ a.cml-eyebrow:hover { color: #070a09; }
 .cml-footer-meta { display: none; }
 
 /* Native dialog contains keyboard focus and keeps search usable on smaller screens. */
-.cml-search-trigger { display: inline-flex; align-items: center; min-height: 44px; gap: 12px; padding: 8px 12px; border: 1px solid #e2e8e7; border-radius: 8px; background: #fff; color: #55605e; font-size: 13px; cursor: pointer; }
-.cml-search-trigger kbd { font-family: inherit; font-size: 10px; }
+/* Search trigger is the menu toggle's pair: same pill, height, and border, with the magnifier doing the talking at small widths */
+.cml-search-trigger { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; gap: 8px; padding: 8px 16px; border: 1px solid #d7dee8; border-radius: 999px; background: #fff; color: #46524e; font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color 0.15s ease, color 0.15s ease; }
+.cml-search-trigger:hover { border-color: rgba(7, 10, 9, 0.35); color: #070a09; }
+.cml-search-trigger svg { width: 18px; height: 18px; flex: none; }
+.cml-search-trigger kbd { font-family: var(--font-jetbrains), Consolas, monospace; font-size: 10px; color: #7d8a86; }
 /* Share is a standalone action on note pages, so it carries a bordered 40px chip instead of bare text */
 .cml-share-button { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; border: 1px solid #e2e8e7; border-radius: 999px; background: #ffffff; }
 .cml-search-dialog { position: fixed; inset: 0; width: min(600px, calc(100% - 32px)); max-height: calc(100dvh - 64px); margin: min(12vh, 80px) auto auto; padding: 0; overflow: auto; border: 1px solid #e2e8e7; border-radius: 12px; background: #fff; color: #111615; box-shadow: 0 24px 64px #11161526; }
@@ -717,11 +761,10 @@ a.cml-eyebrow:hover { color: #070a09; }
   .cml-topic-cards::-webkit-scrollbar { display: none; }
   .cml-topic-cards > a { flex: 0 0 min(78%, 320px); scroll-snap-align: start; }
   .cml-topic-cards > a > span:nth-child(3) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  /* Article cards become compact reading rows: small cover left, title and meta right */
-  .cml-post-card { flex-direction: row; }
-  .cml-post-card > a { flex: 0 0 112px; }
-  .cml-post-image { height: 100%; min-height: 132px; }
-  .cml-post-body { padding: 16px; gap: 6px; }
+  /* Article cards stay stacked on phones: episode artwork is wide-format with baked-in
+     titles, so the full-width 16:9 banner (base rule) shows it uncropped instead of
+     a chopped square sliver beside the text. Only the body compacts down here. */
+  .cml-post-body { padding: 16px 18px 18px; gap: 6px; }
   .cml-post-body > p { -webkit-line-clamp: 2; }
   .cml-post-meta { padding-top: 8px; }
 }
@@ -733,7 +776,8 @@ a.cml-eyebrow:hover { color: #070a09; }
   .cml-note-row time { width: 100%; min-width: 0; }
   .cml-author-section { padding: 24px; }
   .cml-tags-grid { grid-template-columns: 1fr; }
-  .cml-search-trigger, .cml-menu-toggle { padding: 8px; }
+  /* Header pills keep their inline breathing room; the old 8px-everywhere padding crushed both labels into boxes */
+  .cml-search-trigger, .cml-menu-toggle { padding-inline: 12px; }
   .cml-brand { font-size: 15px; gap: 8px; }
   .cml-header-actions { gap: 8px; }
   .cml-article-grid { grid-template-columns: minmax(0, 1fr); }
@@ -742,7 +786,6 @@ a.cml-eyebrow:hover { color: #070a09; }
   .cml-filter-row { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; padding-bottom: 4px; scrollbar-width: none; scroll-snap-type: x proximity; }
   .cml-filter-row::-webkit-scrollbar { display: none; }
   .cml-filter-chip { flex: 0 0 auto; min-height: 44px; scroll-snap-align: start; }
-  .cml-post-card > a { flex-basis: 96px; }
   .cml-reading-deck { font-size: 17px; }
   .cml-reading-cover { aspect-ratio: 4 / 3; max-height: 280px; }
   .cml-topic-cards { margin-inline: -16px; padding-inline: 16px; }
@@ -878,4 +921,115 @@ a.cml-eyebrow:hover { color: #070a09; }
   .cml-footer-grid nav:last-of-type a:hover { background: rgba(255, 255, 255, 0.08); }
   .cml-footer-grid nav:last-of-type { display: flex; }
   .cml-footer-meta { border-top: 0; padding-top: 10px; margin-top: 12px; }
+}
+
+/* ── MOBILE FILTERS: segmented type switch + topic chip row ──
+   Two pill-chip rows made phones read the same "All writing" chip twice and
+   burned ~120px before the first card. On touch widths the type filter becomes
+   one full-width segmented control (black segment = active stream), and the
+   topic refinement stays a single chip row flush with that track.
+   Desktop keeps the pill chips above. */
+@media (max-width: 900px) {
+  .cml-filter-row--type {
+    flex-wrap: nowrap;
+    overflow: visible;
+    margin-inline: 0;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 8px;
+    border-radius: 999px;
+    background: #eff4f4;
+  }
+  .cml-filter-row--type .cml-filter-chip {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+  .cml-filter-row--type .cml-filter-chip.is-active { background: #070a09; color: #ffffff; }
+  /* Topic chips keep one flush row instead of a two-row grid: the grid cost ~96px of
+     phone screen before the first card. The row scrolls sideways inside the container
+     (no edge bleed), so its left edge aligns with the type track above it */
+  .cml-filter-row--topic {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: 0;
+    padding-inline: 0;
+    padding-bottom: 0;
+  }
+  .cml-filter-row--topic .cml-filter-chip {
+    background: #ffffff;
+    font-weight: 600;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  /* Glyphs come off on touch widths: they widened a row that already scrolls; the black active pill carries the state alone */
+  .cml-filter-row--topic .cml-filter-glyph { display: none; }
+  .cml-filter-row--topic .cml-filter-chip:hover { border-color: rgba(7, 10, 9, 0.35); color: #070a09; }
+  .cml-filter-row--topic .cml-filter-chip:focus-visible { outline: 2px solid #070a09; outline-offset: 2px; }
+  /* Active topic takes the desktop chip's black fill */
+  .cml-filter-row--topic .cml-filter-chip.is-active {
+    border-color: #070a09;
+    background: #070a09;
+    color: #ffffff;
+    font-weight: 700;
+  }
+}
+@media (max-width: 640px) {
+  /* Tighten the section lead-in so filters and first card arrive together */
+  .cml-main section[aria-labelledby="latest-writing"] { margin-top: 24px; }
+  .cml-filter-row--type { margin-top: 16px; }
+  .cml-filter-row--topic { margin-bottom: 16px; }
+  /* Small phones: segmented labels step down a touch so all three segments stay on one line */
+  .cml-filter-row--type .cml-filter-chip { font-size: 13px; padding-inline: 4px; }
+  /* Topic chips step down a touch too, so more of the row fits before it needs to scroll */
+  .cml-filter-row--topic .cml-filter-chip { font-size: 13px; padding-inline: 12px; }
+}
+
+/* ── MOBILE BOTTOM NAVIGATION: fixed primary bar within thumb reach ──
+   Solid white with a hairline top border — no blur or glass. It sits below the
+   header (z 40) and the search/menu overlays (z 100), so sheets still cover it. */
+.cml-bottom-nav { display: none; }
+@media (max-width: 900px) {
+  .cml-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid #d7dee8;
+    background: #ffffff;
+  }
+  .cml-bottom-item {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 56px;
+    padding: 8px 4px 6px;
+    color: #46524e;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .cml-bottom-item svg { width: 22px; height: 22px; flex: none; }
+  .cml-bottom-item:hover { color: #070a09; }
+  /* Active destination reads by black weight alone — no indicator bar or stripe */
+  .cml-bottom-item.is-active { color: #070a09; font-weight: 700; }
+  .cml-bottom-item:focus-visible { outline: 2px solid #070a09; outline-offset: -2px; }
+  /* Page end clears the fixed bar (its height plus the home-indicator inset) so the footer never hides behind it */
+  .cml-site { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Icon-only Search at the narrowest phones so the brand wordmark never squeezes; the aria-label still names the button */
+@media (max-width: 340px) {
+  .cml-search-trigger { width: 44px; padding-inline: 0; }
+  .cml-search-label { display: none; }
 }

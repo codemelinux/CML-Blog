@@ -1,0 +1,742 @@
+/* Developer: Benedict O. */
+/* Compact terminal hero plus the shared reading-room and command-inspection styles. */
+.cml-showcase {
+  --hero-canvas: #0f1415;
+  --hero-panel: #182021;
+  --hero-slate: #262c2d;
+  --hero-warm: #d4cbc0;
+  --hero-accent: #d7f527;
+  --hero-accent-hover: #c4e414;
+  --hero-text: #f4f5f0;
+  --hero-text-muted: #c2cbc6;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  background: var(--hero-canvas);
+}
+
+/* Normal document flow brings the journal into view without a scroll-controlled stage. */
+.cml-compact-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: 124px 48px;
+  background: var(--hero-canvas);
+  color: var(--hero-text);
+}
+.cml-compact-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+  opacity: 0.24;
+  pointer-events: none;
+}
+.cml-compact-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 64px;
+}
+.cml-compact-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 20px;
+}
+.cml-hero-title {
+  margin: 0;
+  max-width: 24ch;
+  font-family: var(--font-jakarta), "Inter", sans-serif;
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--hero-text);
+  text-wrap: balance;
+}
+.cml-hero-sub {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--hero-text-muted);
+}
+.cml-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding-top: 4px;
+}
+.cml-showcase .cml-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  gap: 12px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: var(--hero-accent);
+  color: #070a09;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 180ms var(--ease-std);
+}
+.cml-showcase .cml-hero-cta:hover { background: var(--hero-accent-hover); }
+.cml-showcase .cml-hero-secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  color: var(--hero-text);
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: rgba(244, 245, 240, 0.4);
+  text-underline-offset: 5px;
+  transition: color 180ms var(--ease-std);
+}
+.cml-showcase .cml-hero-secondary:hover { color: var(--hero-accent); }
+.cml-compact-hero a:focus-visible {
+  outline: 2px solid var(--hero-accent);
+  outline-offset: 4px;
+}
+.cml-hero-terminal {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(244, 245, 240, 0.18);
+  border-radius: 12px;
+  background: #111718;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  font-family: var(--font-jetbrains), Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.cml-terminal-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(244, 245, 240, 0.1);
+  color: #a6b2ad;
+  background: #161d1e;
+}
+.cml-terminal-dots { display: flex; gap: 6px; }
+.cml-terminal-dots i { width: 8px; height: 8px; border-radius: 50%; background: #56615d; }
+.cml-terminal-dots i:last-child { background: var(--hero-accent); }
+.cml-terminal-command { margin: 0; color: var(--hero-text); }
+.cml-terminal-command > span, .cml-terminal-input-prompt { color: var(--hero-accent); }
+.cml-showcase .cml-terminal-feature {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 16px;
+  margin-top: 16px;
+  border-top: 1px solid rgba(244, 245, 240, 0.12);
+  color: var(--hero-text);
+}
+.cml-terminal-label { color: #a6b2ad; font-size: 11px; }
+.cml-terminal-title { font-size: 14px; line-height: 1.65; }
+.cml-terminal-feature:hover .cml-terminal-title { text-decoration: underline; text-underline-offset: 4px; }
+.cml-terminal-log {
+  height: 176px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #56615d transparent;
+  overflow-wrap: anywhere;
+}
+.cml-terminal-hint { margin: 0; color: var(--hero-text-muted); }
+.cml-terminal-hint kbd { color: var(--hero-accent); font: inherit; }
+.cml-terminal-entry + .cml-terminal-entry { margin-top: 16px; }
+.cml-terminal-response { margin: 4px 0 0; white-space: pre-wrap; color: var(--hero-text-muted); }
+.cml-terminal-links { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.cml-terminal-links a { color: var(--hero-text); text-decoration: underline; text-underline-offset: 4px; }
+.cml-terminal-links a:hover { color: var(--hero-accent); }
+.cml-terminal-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 20px 8px;
+  border-top: 1px solid rgba(244, 245, 240, 0.12);
+}
+.cml-terminal-input-prompt { flex-shrink: 0; }
+.cml-terminal-input-wrap { position: relative; flex: 1; min-width: 0; }
+.cml-terminal-input-wrap input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--hero-text);
+  caret-color: var(--hero-accent);
+  font: inherit;
+}
+/* The custom block replaces the native caret only while the prompt is empty. */
+.cml-terminal-input-wrap:has(.cml-terminal-cursor) input { caret-color: transparent; }
+.cml-terminal-input-wrap .cml-terminal-cursor { position: absolute; inset-inline-start: 0; top: 14px; pointer-events: none; }
+.cml-terminal-run {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: var(--hero-text-muted);
+  cursor: pointer;
+  font-size: 20px;
+}
+.cml-terminal-run:hover { color: var(--hero-accent); }
+.cml-terminal-help { margin: 0; padding: 0 20px 12px; font-size: 11px; color: #a6b2ad; }
+.cml-showcase .cml-hero-terminal :focus-visible { outline: 2px solid var(--hero-accent); outline-offset: -2px; }
+/* Only the requested cursor moves; it holds steady for readers who prefer reduced motion. */
+.cml-terminal-cursor { width: 8px; height: 16px; background: var(--hero-accent); animation: cml-terminal-blink 1.2s step-end infinite; }
+@keyframes cml-terminal-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+@media (max-width: 860px) {
+  .cml-compact-hero { padding-block: 104px 32px; }
+  .cml-compact-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .cml-hero-title { max-width: 26ch; }
+  .cml-hero-terminal { width: 100%; }
+}
+@media (max-width: 540px) {
+  .cml-compact-copy { gap: 16px; }
+  .cml-hero-title { font-size: 30px; }
+  .cml-hero-sub { font-size: 14px; }
+  .cml-terminal-bar { padding: 8px 16px; }
+  .cml-terminal-log { padding: 12px 16px; }
+  .cml-terminal-form { padding-inline: 16px 4px; }
+  .cml-terminal-input-wrap input { font-size: 16px; }
+  .cml-terminal-help { padding-inline: 16px; }
+  .cml-terminal-feature { padding-block: 12px; margin-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cml-terminal-cursor { animation: none; }
+}
+/* Minimum 44px touch targets on coarse-pointer devices without shrinking full-width controls */
+@media (pointer: coarse) {
+  .cml-showcase .cml-hero-cta,
+  .cml-showcase .cml-hero-secondary,
+  .cml-inspect-hold,
+  .cml-inspect-skip,
+  .cml-inspect-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Keep the journal on a light reading surface directly after the compact introduction. */
+.cml-reading-surface {
+  position: relative;
+  z-index: 2;
+  background: #ffffff;
+  color: #070a09;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cml-showcase .cml-footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* Subtle whisper-level status indicator beside the Reading Room kicker */
+.cml-reading-kicker-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cml-reading-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #070a09;
+  opacity: 0.45;
+}
+
+/* Self-drawing horizontal hairline under the Reading Room masthead */
+.cml-masthead-rule {
+  display: block;
+  width: 100%;
+  height: 2px;
+  margin-top: 24px;
+  color: #070a09;
+}
+
+.cml-masthead-rule line {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1000ms var(--ease-out);
+}
+
+/* ── INTERACTIVE MOMENT: INSPECT BEFORE YOU RUN ── */
+.cml-inspect {
+  position: relative;
+  margin-top: 56px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--hero-canvas);
+  color: var(--hero-text);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cml-inspect-banner {
+  position: relative;
+  height: 92px;
+  overflow: hidden;
+}
+
+.cml-inspect-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 72%;
+  opacity: 0.72;
+}
+
+.cml-inspect-banner-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 20, 21, 0.15) 0%, rgba(15, 20, 21, 0.96) 100%);
+}
+
+.cml-inspect-body {
+  padding: 20px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cml-inspect-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.cml-inspect-kicker {
+  margin: 0;
+  font-family: var(--font-jetbrains), Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--hero-accent);
+}
+
+.cml-inspect-head h2 {
+  margin: 8px 0 0;
+  font-family: var(--font-jakarta), "Inter", sans-serif;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--hero-text);
+}
+
+.cml-inspect-lead {
+  margin: 10px 0 0;
+  max-width: 56ch;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--hero-text-muted);
+}
+
+.cml-inspect-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cml-inspect-hold {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(215, 245, 39, 0.52);
+  background: var(--hero-panel);
+  color: var(--hero-text);
+  font-family: var(--font-sans), "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: border-color 180ms var(--ease-std), transform 180ms var(--ease-out);
+}
+
+.cml-inspect-hold:hover {
+  border-color: var(--hero-accent);
+}
+
+.cml-inspect-hold.is-holding {
+  transform: scale(0.985);
+}
+
+.cml-inspect-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--hero-accent);
+  opacity: 0.24;
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.cml-inspect-hold-label {
+  position: relative;
+  z-index: 1;
+}
+
+.cml-inspect-skip {
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(194, 203, 198, 0.34);
+  background: transparent;
+  color: var(--hero-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 180ms var(--ease-std), background-color 180ms var(--ease-std);
+}
+
+.cml-inspect-skip:hover {
+  border-color: var(--hero-text);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.cml-inspect-command {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #0a0e0f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-jetbrains), Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cml-inspect-prompt {
+  color: var(--hero-accent);
+  font-weight: 700;
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+
+.cml-inspect-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cml-inspect-token {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(194, 203, 198, 0.24);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--hero-text);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: border-color 180ms var(--ease-std), background-color 180ms var(--ease-std), color 180ms var(--ease-std);
+}
+
+.cml-inspect-token:hover {
+  border-color: rgba(215, 245, 39, 0.55);
+}
+
+.cml-inspect-token.is-active {
+  border-color: var(--hero-accent);
+  background: rgba(215, 245, 39, 0.14);
+  color: var(--hero-accent);
+}
+
+.cml-inspect-meter {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.cml-inspect-meter-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--hero-accent);
+  transform-origin: left center;
+}
+
+.cml-inspect-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cml-inspect-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--hero-panel);
+  color: var(--hero-text);
+  text-align: left;
+  cursor: pointer;
+  opacity: 0.42;
+  transform: translateY(8px);
+  transition:
+    opacity 320ms var(--ease-out),
+    transform 320ms var(--ease-out),
+    border-color 180ms var(--ease-std),
+    background-color 180ms var(--ease-std);
+}
+
+.cml-inspect.is-inspected .cml-inspect-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cml-inspect.is-inspected .cml-inspect-card:nth-child(2) { transition-delay: 60ms; }
+.cml-inspect.is-inspected .cml-inspect-card:nth-child(3) { transition-delay: 120ms; }
+.cml-inspect.is-inspected .cml-inspect-card:nth-child(4) { transition-delay: 180ms; }
+
+/* Retire stagger delays after reveal completes so hover feedback stays instant on every sibling */
+.cml-inspect.is-settled .cml-inspect-card:nth-child(1),
+.cml-inspect.is-settled .cml-inspect-card:nth-child(2),
+.cml-inspect.is-settled .cml-inspect-card:nth-child(3),
+.cml-inspect.is-settled .cml-inspect-card:nth-child(4) {
+  transition-delay: 0s !important;
+}
+
+.cml-inspect-card:hover {
+  border-color: rgba(215, 245, 39, 0.45);
+}
+
+.cml-inspect-card.is-active {
+  border-color: var(--hero-accent);
+  background: #1d2728;
+}
+
+.cml-inspect-card-code {
+  font-family: var(--font-jetbrains), Consolas, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--hero-accent);
+  overflow-wrap: break-word;
+  word-break: normal;
+  max-width: 100%;
+}
+
+.cml-inspect-card-label {
+  font-family: var(--font-jakarta), "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hero-text);
+}
+
+.cml-inspect-card-detail {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--hero-text-muted);
+}
+
+.cml-inspect-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cml-inspect-questions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  font-size: 12.5px;
+  color: var(--hero-text-muted);
+}
+
+.cml-inspect-questions li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.cml-inspect-qnum {
+  font-family: var(--font-jetbrains), Consolas, monospace;
+  font-size: 11px;
+  color: var(--hero-accent);
+}
+
+.cml-showcase .cml-inspect-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hero-accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(215, 245, 39, 0.5);
+  text-underline-offset: 4px;
+}
+
+.cml-showcase .cml-inspect-link:hover {
+  text-decoration-color: var(--hero-accent);
+}
+
+/* ── COMPACT TOPIC PATHWAYS (replaces Stack strip and SaaS pillars block) ── */
+.cml-pathways {
+  margin-top: 56px;
+  padding: 28px;
+  border-radius: 12px;
+  background: #f3f6f5;
+  border: 1px solid #e2e8e7;
+}
+
+.cml-pathways-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.cml-pathways-head h2 {
+  margin: 0;
+  font-family: var(--font-jakarta), "Inter", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #070a09;
+}
+
+.cml-pathways-head p {
+  margin: 0;
+  font-size: 13px;
+  color: #55605e;
+}
+
+.cml-pathways-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cml-pathway-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8e7;
+  transition: border-color 180ms var(--ease-std), transform 220ms var(--ease-out);
+}
+
+.cml-pathway-item:hover {
+  border-color: #070a09;
+  transform: translateY(-2px);
+}
+
+.cml-pathway-glyph {
+  font-family: var(--font-jetbrains), Consolas, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: #55605e;
+}
+
+.cml-pathway-item h3 {
+  margin: 0;
+  font-family: var(--font-jakarta), "Inter", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #070a09;
+}
+
+.cml-pathway-item p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #55605e;
+}
+
+/* Reading content stays visible immediately, including before JavaScript loads. */
+/* ── RESPONSIVE ── */
+@media (max-width: 980px) {
+  .cml-inspect-grid,
+  .cml-pathways-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 679px) {
+  .cml-inspect-body {
+    padding: 16px 20px 24px;
+  }
+
+  .cml-inspect-controls {
+    width: 100%;
+  }
+
+  .cml-inspect-hold,
+  .cml-inspect-skip {
+    width: 100%;
+  }
+
+  .cml-inspect-grid,
+  .cml-pathways-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cml-pathways {
+    padding: 20px;
+  }
+}
+
+/* ── REDUCED MOTION (media query + live JS attribute override) ── */
+@media (prefers-reduced-motion: reduce) {
+  .cml-inspect-card,
+  .cml-hero-cta,
+  .cml-hero-secondary,
+  .cml-pathway-item,
+  .cml-inspect-hold,
+  .cml-inspect-skip,
+  .cml-inspect-token {
+    transition: none !important;
+    transition-delay: 0s !important;
+  }
+
+  .cml-inspect-card {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+
+}

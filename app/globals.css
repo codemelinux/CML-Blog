@@ -87,6 +87,9 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--nav-offset);
+  /* Clip horizontal overflow on both html and body while keeping position: sticky working */
+  overflow-x: hidden;
+  overflow-x: clip;
   /* Stop mobile browsers inflating body text on rotation, which breaks measure */
   -webkit-text-size-adjust: 100%;
 }
@@ -95,6 +98,7 @@ body {
   min-height: 100vh;
   /* Long mono tokens and code lines must never push the page sideways on phones.
      clip (not hidden) keeps position: sticky working for the header. */
+  overflow-x: hidden;
   overflow-x: clip;
   background: var(--bg);
   color: var(--text);
@@ -702,4 +706,11 @@ img { display: block; max-width: 100%; }
   --surface-scrolled-from: rgb(255, 255, 255);
   --surface-scrolled-to:   rgb(248, 248, 252);
   --border-scrolled: rgba(0, 0, 0, 0.12);
+}
+
+/* Pause every CSS animation (including nested children and pseudo-elements) while the tab is hidden */
+body.cml-paused *,
+body.cml-paused *::before,
+body.cml-paused *::after {
+  animation-play-state: paused !important;
 }
